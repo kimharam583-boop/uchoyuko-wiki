@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -108,6 +109,7 @@ button{cursor:pointer}
 .wiki-toc>summary,
 .body-fold>summary,
 .wiki-section-fold>summary,
+.wiki-subsection-fold>summary,
 .list-fold>summary,
 .category-fold>summary {
   cursor:pointer;
@@ -119,6 +121,7 @@ button{cursor:pointer}
 .wiki-toc>summary::-webkit-details-marker,
 .body-fold>summary::-webkit-details-marker,
 .wiki-section-fold>summary::-webkit-details-marker,
+.wiki-subsection-fold>summary::-webkit-details-marker,
 .list-fold>summary::-webkit-details-marker,
 .category-fold>summary::-webkit-details-marker {
   display:none;
@@ -127,6 +130,7 @@ button{cursor:pointer}
 .wiki-toc>summary::before,
 .body-fold>summary::before,
 .wiki-section-fold>summary::before,
+.wiki-subsection-fold>summary::before,
 .list-fold>summary::before,
 .category-fold>summary::before {
   content:"▶";
@@ -139,6 +143,7 @@ button{cursor:pointer}
 .wiki-toc[open]>summary::before,
 .body-fold[open]>summary::before,
 .wiki-section-fold[open]>summary::before,
+.wiki-subsection-fold[open]>summary::before,
 .list-fold[open]>summary::before,
 .category-fold[open]>summary::before {
   transform:rotate(90deg);
@@ -180,6 +185,38 @@ button{cursor:pointer}
 .wiki-section-fold>*:not(summary){margin-left:12px;margin-right:12px}
 .wiki-section-fold>summary+*{margin-top:10px}
 .wiki-section-fold>:last-child{margin-bottom:12px}
+
+/* ### 소제목 접기 / 펼치기 */
+.wiki-subsection-fold{
+  margin:10px 0;
+  border-left:3px solid var(--brand);
+  padding-left:12px;
+}
+.wiki-subsection-fold>summary{
+  cursor:pointer;
+  font-weight:600;
+  padding:7px 0;
+  list-style:none;
+  scroll-margin-top:80px;
+}
+.wiki-subsection-fold>summary:hover{
+  color:var(--brand);
+}
+.wiki-subsection-fold>summary::before{
+  content:"▶";
+  display:inline-block;
+  font-size:10px;
+  margin-right:8px;
+  transition:transform .15s;
+}
+.wiki-subsection-fold[open]>summary::before{
+  transform:rotate(90deg);
+}
+.wiki-subsection-fold>*:not(summary){
+  margin-top:5px;
+  margin-bottom:8px;
+}
+
 .list-fold,.category-fold{
   border:1px solid var(--line);
   border-radius:5px;
@@ -812,7 +849,7 @@ function inline(text) {
 function inlineToc(text) {
   return esc(text).replace(
     /\[\[([^\]]+)\]\]/g,
-    (_, title) => esc(title.trim())
+    (_, title) => title.trim()
   );
 }
 
@@ -1281,33 +1318,96 @@ function enableSectionFolds() {
 
     heading.remove();
   });
+}
 
-  /* 본문 전체 접기 / 펼치기 */
-  const toggleButton = $('toggleAllSections');
+/* 각 ### 소제목별 접기 기능 */
+function enableSubsectionFolds() {
+  const body = document.querySelector('.body');
 
-  if (toggleButton) {
-    toggleButton.onclick = () => {
-      const bodyFold = document.querySelector('.body-fold');
+  if (!body) return;
 
-      if (!bodyFold) return;
+  /*
+    대제목 안에 있는 소제목과
+    대제목 바깥에 있는 소제목을 모두 처리한다.
+  */
+  const containers = [
+    body,
+    ...body.querySelectorAll('.wiki-section-fold')
+  ];
 
-      const sections = [
-        ...document.querySelectorAll('.wiki-section-fold')
-      ];
+  containers.forEach(container => {
+    const headings = [...container.children]
+      .filter(element => element.tagName === 'H3');
 
-      const shouldOpen = !bodyFold.open;
+    headings.forEach(heading => {
+      const details = document.createElement('details');
+      details.className = 'wiki-subsection-fold';
+      details.open = true;
 
-      bodyFold.open = shouldOpen;
+      const summary = document.createElement('summary');
+      summary.className = 'wiki-subsection-title';
+      summary.id = heading.id;
 
-      sections.forEach(section => {
-        section.open = shouldOpen;
+      while (heading.firstChild) {
+        summary.appendChild(heading.firstChild);
+      }
+
+      const nodes = [];
+      let next = heading.nextSibling;
+
+      while (next) {
+        if (
+          next.nodeType === Node.ELEMENT_NODE &&
+          (
+            next.tagName === 'H3' ||
+            next.tagName === 'H2' ||
+            next.classList.contains('wiki-section-fold')
+          )
+        ) {
+          break;
+        }
+
+        nodes.push(next);
+        next = next.nextSibling;
+      }
+
+      container.insertBefore(details, heading);
+      details.appendChild(summary);
+
+      nodes.forEach(node => {
+        details.appendChild(node);
       });
 
-      toggleButton.textContent = shouldOpen
-        ? '본문 전체 접기'
-        : '본문 전체 펼치기';
-    };
-  }
+      heading.remove();
+    });
+  });
+}
+
+/* 본문 전체 접기 / 펼치기 */
+function setupBodyFoldControls() {
+  const toggleButton = $('toggleAllSections');
+
+  if (!toggleButton) return;
+
+  toggleButton.onclick = () => {
+    const bodyFold = document.querySelector('.body-fold');
+
+    if (!bodyFold) return;
+
+    const shouldOpen = !bodyFold.open;
+
+    bodyFold.open = shouldOpen;
+
+    document.querySelectorAll(
+      '.wiki-section-fold, .wiki-subsection-fold'
+    ).forEach(section => {
+      section.open = shouldOpen;
+    });
+
+    toggleButton.textContent = shouldOpen
+      ? '본문 전체 접기'
+      : '본문 전체 펼치기';
+  };
 }
 
 /* 문서 화면 렌더링 */
@@ -1448,10 +1548,18 @@ function render() {
   `;
 
   renderSidebars();
+
+  /* 대제목 접기 기능 실행 */
   enableSectionFolds();
+
+  /* 소제목 접기 기능 실행 */
+  enableSubsectionFolds();
+
+  /* 본문 전체 접기 버튼 연결 */
+  setupBodyFoldControls();
 }
 
-/* 목차 클릭 시 접힌 본문 자동으로 열기 */
+/* 목차 클릭 시 접힌 본문과 해당 소제목 자동으로 열기 */
 $('article').addEventListener('click', event => {
   const tocLink = event.target.closest('.wiki-toc a');
 
@@ -1468,8 +1576,10 @@ $('article').addEventListener('click', event => {
 
   if (target) {
     const section = target.closest('.wiki-section-fold');
+    const subsection = target.closest('.wiki-subsection-fold');
 
     if (section) section.open = true;
+    if (subsection) subsection.open = true;
 
     setTimeout(() => {
       target.scrollIntoView({
