@@ -32,8 +32,9 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ah4fWdqthnK9ljNFi7kbYQ_yjNflriO';
 const $=id=>document.getElementById(id);
 let db=null,docs=[],activeId=null,editId=null,user=null,channel=null;
 const configured =
+const configured =
   SUPABASE_URL.startsWith('https://') &&
-  SUPABASE_ANON_KEY !== 'sb_publishable_ah4fWdqthnK9ljNFi7kbYQ_yjNflriO';
+  SUPABASE_ANON_KEY.startsWith('sb_publishable_');
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function byTitle(t){return docs.find(d=>d.title.toLowerCase()===t.toLowerCase())}
