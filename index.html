@@ -27,11 +27,13 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // 1) Supabase 프로젝트 설정에서 URL과 anon key를 복사해 아래 두 값에 넣으세요.
 // anon key는 공개용 키입니다. 데이터 보호는 반드시 SQL의 RLS 정책이 담당합니다.
 const SUPABASE_URL = 'https://ypimdwqvgyplpsetcwaa.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_ANON_KEY = 'sb_publishable_ah4fWdqthnK9ljNFi7kbYQ_yjNflriO';
 
 const $=id=>document.getElementById(id);
 let db=null,docs=[],activeId=null,editId=null,user=null,channel=null;
-const configured=SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY!=='sb_publishable_ah4fWdqthnK9ljNFi7kbYQ_yjNflriO';
+const configured =
+  SUPABASE_URL.startsWith('https://') &&
+  SUPABASE_ANON_KEY !== 'sb_publishable_ah4fWdqthnK9ljNFi7kbYQ_yjNflriO';
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function byTitle(t){return docs.find(d=>d.title.toLowerCase()===t.toLowerCase())}
