@@ -7,250 +7,160 @@
 <title>우초유코 위키</title>
 <style>
 :root {
-  --brand:#00a495;
-  --line:#d5dadd;
-  --bg:#eef1f2;
-  --text:#202629;
-  --link:#0876c9;
+  --brand:#00a495; --line:#d5dadd; --bg:#eef1f2;
+  --text:#202629; --link:#0876c9; --paper:#fff;
+  --soft:#f7f9f9; --muted:#687579; --field:#fff;
+}
+:root.dark {
+  --line:#3b464d; --bg:#171c20; --text:#e5eaec;
+  --link:#75bdff; --paper:#222a30; --soft:#2c363d;
+  --muted:#aab6bb; --field:#303a41;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font:15px/1.65 Arial,"Malgun Gothic",sans-serif;
-}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Arial,"Malgun Gothic",sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.top{
-  position:sticky;top:0;z-index:10;
-  background:var(--brand);color:white;
-}
-.topin{
-  max-width:1200px;margin:auto;padding:10px 16px;
-  display:flex;gap:12px;align-items:center;
-}
-.logo{font-size:20px;font-weight:bold;color:white;text-decoration:none}
-.search{flex:1}
+.top{position:sticky;top:0;z-index:10;background:var(--brand);color:white}
+.topin{max-width:1200px;margin:auto;padding:10px 16px;display:flex;gap:8px;align-items:center}
+.logo{font-size:20px;font-weight:bold;color:white;text-decoration:none;white-space:nowrap}
+.search{flex:1;position:relative;min-width:150px}
 .search input{width:100%;padding:9px;border:0;border-radius:5px}
-.top button{
-  padding:7px 10px;border:1px solid #ffffff80;
-  border-radius:5px;background:#ffffff18;color:white;
-}
-.layout{
-  max-width:1200px;margin:18px auto;padding:0 14px;
-  display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;
-}
-.paper,.sidebox{
-  background:white;border:1px solid var(--line);
-  border-radius:6px;padding:20px;
-}
+.top button{padding:7px 9px;border:1px solid #ffffff80;border-radius:5px;background:#ffffff18;color:white;white-space:nowrap}
+.layout{max-width:1200px;margin:18px auto;padding:0 14px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}
+.paper,.sidebox{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px}
 .sidebox{padding:14px;margin-bottom:14px}
 .titlebar{display:flex;justify-content:space-between;gap:10px}
-.title{
-  font-size:29px;border-bottom:1px solid var(--line);
-  padding-bottom:10px;margin:0 0 10px;flex:1;
-}
+.title{font-size:29px;border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 10px;flex:1}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
-.btn{
-  background:white;border:1px solid var(--line);
-  padding:7px 10px;border-radius:5px;color:var(--text);
-}
+.btn{background:var(--paper);border:1px solid var(--line);padding:7px 10px;border-radius:5px;color:var(--text)}
 .primary{background:var(--brand);color:white;border-color:var(--brand)}
-.muted{color:#687579;font-size:13px}
-.category{background:#f7f9f9;border:1px solid var(--line);padding:7px;margin:10px 0}
-.notice{border:1px solid #d9534f;background:#fdf7f7;padding:10px;margin:12px 0}
-.info{
-  float:right;width:290px;margin:0 0 14px 18px;
-  border-collapse:collapse;border:2px solid var(--brand);
-}
+.muted{color:var(--muted);font-size:13px}
+.category{background:var(--soft);border:1px solid var(--line);padding:7px;margin:10px 0}
+.notice{border:1px solid #d9534f;background:#fdf7f7;color:#7d2926;padding:10px;margin:12px 0}
+.dark .notice{background:#3b2929;color:#ffd2ce}
+.info{float:right;width:290px;margin:0 0 14px 18px;border-collapse:collapse;border:2px solid var(--brand)}
 .info td{border:1px solid var(--line);padding:6px}
 .info tr:first-child{background:var(--brand);color:white;text-align:center;font-weight:bold}
 .info img{max-width:100%;max-height:230px}
 .infolabel{background:#e8f5f3;font-weight:bold}
-.toc{display:table;background:#f7f9f9;border:1px solid var(--line);padding:10px 18px;margin:15px 0}
+.dark .infolabel{background:#34443f}
+.toc{display:table;background:var(--soft);border:1px solid var(--line);padding:10px 18px;margin:15px 0}
+.toc a{display:block;padding:2px 0}
+.toc a.sub{padding-left:18px;font-size:13px}
 .body a,.sidebox a{color:var(--link);cursor:pointer;text-decoration:none}
-.body h2{border-bottom:1px solid var(--line);margin-top:26px;clear:left}
-.body blockquote{border-left:4px solid var(--brand);background:#f3f6f6;padding:9px 14px}
+.body a:hover,.sidebox a:hover{text-decoration:underline}
+.body h2{border-bottom:1px solid var(--line);margin-top:26px;clear:left;scroll-margin-top:80px}
+.body h3{scroll-margin-top:80px}
+.body blockquote{border-left:4px solid var(--brand);background:var(--soft);padding:9px 14px;margin-left:0}
 .body ul{padding-left:24px}
-.foot{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;font-size:13px;color:#687579;clear:both}
-.overlay{
-  display:none;position:fixed;inset:0;background:#0008;z-index:30;
-  align-items:center;justify-content:center;padding:14px;
-}
+.foot{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;font-size:13px;color:var(--muted);clear:both}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:30;align-items:center;justify-content:center;padding:14px}
 .overlay.show{display:flex}
-.modal{
-  background:white;width:min(720px,100%);max-height:92vh;
-  overflow:auto;padding:20px;border-radius:8px;
-}
+.modal{background:var(--paper);width:min(720px,100%);max-height:92vh;overflow:auto;padding:20px;border-radius:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .field{display:flex;flex-direction:column;gap:4px}
 .field.full{grid-column:1/-1}
 .field label{font-weight:bold;font-size:13px}
-.field input,.field textarea,.field select{
-  padding:9px;border:1px solid var(--line);border-radius:5px;
-}
+.field input,.field textarea,.field select{padding:9px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--text)}
 .field textarea{min-height:200px}
 .modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-.status{font-size:12px;color:white;background:#087f76;padding:3px 8px;border-radius:12px}
+.status{font-size:12px;color:white;background:#087f76;padding:3px 8px;border-radius:12px;white-space:nowrap}
 .status.off{background:#7b8589}
-.toast{
-  position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
-  background:#222;color:white;padding:9px 14px;border-radius:6px;
-  display:none;z-index:50;max-width:90%;text-align:center;
-}
+.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:9px 14px;border-radius:6px;display:none;z-index:50;max-width:90%;text-align:center}
 .toast.show{display:block}
-.result{
-  position:absolute;top:40px;left:0;right:0;background:white;color:#222;
-  box-shadow:0 3px 9px #0002;max-height:240px;overflow:auto;display:none;
-}
-.result button{
-  display:block;width:100%;color:#222;background:white;border:0;
-  text-align:left;padding:9px;
-}
-.result button:hover{background:#f1f5f5}
-.search{position:relative}
-@media(max-width:800px){
-  .layout{grid-template-columns:1fr}
-  .info{float:none;width:100%;margin:0 0 14px}
-  .topin{flex-wrap:wrap}
-  .search{order:3;flex-basis:100%}
-  .paper{padding:15px}
-}
-@media(max-width:520px){
-  .grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .titlebar{display:block}
-  .actions{margin-bottom:10px}
-}
+.result{position:absolute;top:40px;left:0;right:0;background:var(--paper);color:var(--text);box-shadow:0 3px 9px #0003;max-height:300px;overflow:auto;display:none;border-radius:5px}
+.result button{display:block;width:100%;color:var(--text);background:var(--paper);border:0;text-align:left;padding:9px}
+.result button:hover{background:var(--soft)}
+.result small{display:block;color:var(--muted)}
+.side-link{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--link);padding:4px 2px}
+.side-link:hover{background:var(--soft)}
+.doc-list{padding-left:22px}
+.doc-list li{margin:8px 0}
+.doc-card{border:1px solid var(--line);border-radius:5px;padding:10px;margin:9px 0}
+.doc-card button{border:0;background:transparent;color:var(--link);font-weight:bold;padding:0;text-align:left}
+.empty{color:var(--muted);padding:12px 0}
+@media(max-width:950px){.topin{flex-wrap:wrap}.search{order:5;flex-basis:100%}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.info{float:none;width:100%;margin:0 0 14px}.paper{padding:15px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.titlebar{display:block}.actions{margin-bottom:10px}.topin{gap:6px}.logo{width:100%}}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="topin">
-    <a class="logo" href="#">🌿 우초유코 위키</a>
-    <div class="search">
-      <input id="search" placeholder="문서 검색">
-      <div id="results" class="result"></div>
-    </div>
-    <span id="connection" class="status off">연결 확인 중</span>
-    <button id="loginBtn">관리자 편집</button>
-    <button id="newBtn" hidden>＋ 새 문서</button>
-    <button id="logoutBtn" hidden>로그아웃</button>
-  </div>
+<div class="topin">
+<a class="logo" href="#" id="homeBtn">🌿 우초유코 위키</a>
+<div class="search">
+<input id="search" placeholder="제목·본문·분류 검색" autocomplete="off">
+<div id="results" class="result"></div>
+</div>
+<button id="favoriteBtn">☆ 즐겨찾기</button>
+<button id="randomBtn">🎲 랜덤</button>
+<button id="themeBtn">🌙 다크 모드</button>
+<span id="connection" class="status off">연결 확인 중</span>
+<button id="loginBtn">관리자 편집</button>
+<button id="newBtn" hidden>＋ 새 문서</button>
+<button id="logoutBtn" hidden>로그아웃</button>
+</div>
 </header>
 
 <div class="layout">
-  <main class="paper" id="article">위키를 불러오는 중입니다...</main>
-  <aside>
-    <section class="sidebox">
-      <b>🔥 많이 찾는 문서</b>
-      <ol id="popular"></ol>
-    </section>
-    <section class="sidebox">
-      <b>🕒 최근 변경</b>
-      <div id="recent"></div>
-    </section>
-    <section class="sidebox">
-      <b>📚 분류</b>
-      <div id="categories"></div>
-    </section>
-    <section class="sidebox muted">
-      모든 문서는 공개 열람할 수 있습니다.
-      편집은 관리자 비밀번호를 입력해야 가능합니다.
-    </section>
-  </aside>
+<main class="paper" id="article">위키를 불러오는 중입니다...</main>
+<aside>
+<section class="sidebox"><b>🔥 많이 찾는 문서</b><ol id="popular"></ol></section>
+<section class="sidebox"><b>🕒 최근 변경</b><div id="recent"></div></section>
+<section class="sidebox"><b>📚 분류</b><div id="categories"></div></section>
+<section class="sidebox muted">모든 문서는 공개 열람할 수 있습니다. 편집은 관리자 비밀번호를 입력해야 가능합니다.</section>
+</aside>
 </div>
 
-<!-- 문서 편집창 -->
 <div class="overlay" id="editor">
-  <form class="modal" id="docForm">
-    <h2 id="formTitle">문서 작성</h2>
-    <div class="grid">
-      <div class="field">
-        <label>문서 제목 *</label>
-        <input id="fTitle" required maxlength="100">
-      </div>
-      <div class="field">
-        <label>분류</label>
-        <input id="fCategory" placeholder="예: 등장인물">
-      </div>
-      <div class="field">
-        <label>요약</label>
-        <input id="fSummary">
-      </div>
-      <div class="field">
-        <label>대표 이미지 URL</label>
-        <input id="fImage" type="url">
-      </div>
-      <div class="field">
-        <label>문서 유형</label>
-        <select id="fType">
-          <option>일반 문서</option>
-          <option>등장인물</option>
-          <option>기술</option>
-          <option>장소</option>
-          <option>에피소드</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>스포일러</label>
-        <select id="fSpoiler">
-          <option value="false">없음</option>
-          <option value="true">포함</option>
-        </select>
-      </div>
-      <div class="field full">
-        <label>인포박스 (한 줄에 항목: 내용)</label>
-        <textarea id="fInfo" style="min-height:75px"></textarea>
-      </div>
-      <div class="field full">
-        <label>본문 *</label>
-        <textarea id="fContent" required placeholder="## 1. 개요&#10;내용&#10;&#10;## 2. 상세&#10;[[다른 문서]]&#10;- 목록&#10;> 인용문"></textarea>
-        <small class="muted">
-          문법: ## 제목, ### 소제목, - 목록, > 인용,
-          [[문서 제목]] 내부 링크, **굵게**, ~~취소선~~
-        </small>
-      </div>
-    </div>
-    <div class="modalfoot">
-      <button type="button" class="btn" id="cancel">취소</button>
-      <button class="btn primary">저장</button>
-    </div>
-  </form>
+<form class="modal" id="docForm">
+<h2 id="formTitle">문서 작성</h2>
+<div class="grid">
+<div class="field"><label>문서 제목 *</label><input id="fTitle" required maxlength="100"></div>
+<div class="field"><label>분류</label><input id="fCategory" placeholder="예: 등장인물"></div>
+<div class="field"><label>요약</label><input id="fSummary"></div>
+<div class="field"><label>대표 이미지 URL</label><input id="fImage" type="url"></div>
+<div class="field"><label>문서 유형</label>
+<select id="fType">
+<option>일반 문서</option><option>등장인물</option><option>기술</option><option>장소</option><option>에피소드</option>
+</select></div>
+<div class="field"><label>스포일러</label>
+<select id="fSpoiler"><option value="false">없음</option><option value="true">포함</option></select></div>
+<div class="field full"><label>인포박스 (한 줄에 항목: 내용)</label><textarea id="fInfo" style="min-height:75px"></textarea></div>
+<div class="field full">
+<label>본문 *</label>
+<textarea id="fContent" required placeholder="## 1. 개요&#10;내용&#10;&#10;## 2. 상세&#10;[[다른 문서]]&#10;- 목록&#10;> 인용문"></textarea>
+<small class="muted">문법: ## 제목, ### 소제목, - 목록, &gt; 인용, [[문서 제목]] 내부 링크, **굵게**, ~~취소선~~</small>
+</div>
+</div>
+<div class="modalfoot"><button type="button" class="btn" id="cancel">취소</button><button class="btn primary">저장</button></div>
+</form>
 </div>
 
-<!-- 비밀번호 입력창 -->
 <div class="overlay" id="auth">
-  <form class="modal" id="authForm" style="max-width:400px">
-    <h2>관리자 편집</h2>
-    <p class="muted">관리자 비밀번호를 입력하세요.</p>
-    <div class="field">
-      <label>비밀번호</label>
-      <input id="password" type="password" required
-             autocomplete="current-password" placeholder="비밀번호">
-    </div>
-    <div class="modalfoot">
-      <button type="button" class="btn" id="cancelAuth">취소</button>
-      <button class="btn primary">확인</button>
-    </div>
-  </form>
+<form class="modal" id="authForm" style="max-width:400px">
+<h2>관리자 편집</h2>
+<p class="muted">관리자 비밀번호를 입력하세요.</p>
+<div class="field"><label>비밀번호</label><input id="password" type="password" required autocomplete="current-password" placeholder="비밀번호"></div>
+<div class="modalfoot"><button type="button" class="btn" id="cancelAuth">취소</button><button class="btn primary">확인</button></div>
+</form>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script type="module">
-import { createClient } from
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-/* Supabase 연결 설정 */
+/* Supabase 설정 */
 const SUPABASE_URL = 'https://ypimdwqvgyplpsetcwaa.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_ah4fWdqthnK9ljNFi7kbYQ_yjNflriO';
-
-/* 관리자 이메일은 화면에 표시하지 않습니다.
-   Supabase 인증과 기존 RLS 정책에 사용됩니다. */
 const ADMIN_EMAIL = 'kimharam583@gmail.com';
 
 const $ = id => document.getElementById(id);
+const FAVORITE_KEY = 'uchoyuko_wiki_favorites_v1';
+const THEME_KEY = 'uchoyuko_wiki_theme_v1';
 
 let db = null;
 let docs = [];
@@ -258,492 +168,603 @@ let activeId = null;
 let editId = null;
 let user = null;
 let isAdmin = false;
+let favorites = [];
+let viewMode = 'article';
+let selectedCategory = '';
+
+try {
+const saved = JSON.parse(localStorage.getItem(FAVORITE_KEY) || '[]');
+favorites = Array.isArray(saved) ? saved.map(String) : [];
+} catch { favorites = []; }
 
 function toast(message) {
-  $('toast').textContent = message;
-  $('toast').classList.add('show');
-  setTimeout(() => $('toast').classList.remove('show'), 3000);
+$('toast').textContent = message;
+$('toast').classList.add('show');
+setTimeout(() => $('toast').classList.remove('show'), 3000);
 }
 
 function esc(value = '') {
-  return String(value).replace(/[&<>"']/g, c => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;',
-    '"':'&quot;', "'":'&#39;'
-  })[c]);
+return String(value).replace(/[&<>"']/g, c => ({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
 }
 
 function byTitle(title) {
-  return docs.find(d =>
-    d.title.toLowerCase() === title.toLowerCase()
-  );
+return docs.find(d => String(d.title || '').toLowerCase() === String(title).toLowerCase());
 }
 
 function setAuth() {
-  $('loginBtn').hidden = isAdmin;
-  $('logoutBtn').hidden = !isAdmin;
-  $('newBtn').hidden = !isAdmin;
+$('loginBtn').hidden = isAdmin;
+$('logoutBtn').hidden = !isAdmin;
+$('newBtn').hidden = !isAdmin;
+}
+
+function saveFavorites() {
+localStorage.setItem(FAVORITE_KEY, JSON.stringify(favorites));
+}
+
+function favoriteIds() {
+const existing = new Set(docs.map(d => String(d.id)));
+favorites = favorites.filter(id => existing.has(id));
+saveFavorites();
+return favorites;
+}
+
+function toggleFavorite() {
+if (activeId == null) return;
+const id = String(activeId);
+
+if (favorites.includes(id)) {
+favorites = favorites.filter(x => x !== id);
+toast('즐겨찾기에서 제거했습니다.');
+} else {
+favorites.push(id);
+toast('즐겨찾기에 추가했습니다.');
+}
+
+saveFavorites();
+render();
+}
+
+function showDocumentList(title, list, emptyMessage) {
+viewMode = 'list';
+$('article').innerHTML = `
+<h1 class="title">${esc(title)}</h1>
+${list.length ? `<ol class="doc-list">${list.map(d => `
+<li><div class="doc-card">
+<button data-id="${esc(d.id)}">${esc(d.title)}</button>
+${d.summary ? `<div class="muted">${esc(d.summary)}</div>` : ''}
+${d.category ? `<small class="muted">분류: ${esc(d.category)}</small>` : ''}
+</div></li>`).join('')}</ol>` : `<p class="empty">${esc(emptyMessage)}</p>`}
+<button class="btn" id="backToArticle">현재 문서로 돌아가기</button>`;
+}
+
+function showFavorites() {
+const ids = favoriteIds();
+const list = docs.filter(d => ids.includes(String(d.id)));
+selectedCategory = '';
+showDocumentList('☆ 즐겨찾기 문서', list, '즐겨찾기한 문서가 없습니다. 문서에서 ☆ 버튼을 눌러 추가할 수 있습니다.');
+}
+
+function showCategory(category) {
+selectedCategory = category;
+const list = docs.filter(d => (d.category || '미분류') === category);
+showDocumentList(`📚 분류: ${category}`, list, '이 분류에 등록된 문서가 없습니다.');
+}
+
+function openRandomDocument() {
+if (!docs.length) { toast('문서가 없습니다.'); return; }
+const pool = docs.filter(d => String(d.id) !== String(activeId));
+const choices = pool.length ? pool : docs;
+const doc = choices[Math.floor(Math.random() * choices.length)];
+activeId = doc.id;
+viewMode = 'article';
+selectedCategory = '';
+render();
+}
+
+function toggleTheme() {
+const dark = document.documentElement.classList.toggle('dark');
+localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+$('themeBtn').textContent = dark ? '☀️ 라이트 모드' : '🌙 다크 모드';
+}
+
+if (localStorage.getItem(THEME_KEY) === 'dark') {
+document.documentElement.classList.add('dark');
+$('themeBtn').textContent = '☀️ 라이트 모드';
 }
 
 function inline(text) {
-  let result = esc(text);
-  result = result.replace(
-    /\[\[([^\]]+)\]\]/g,
-    (_, title) =>
-      `<a href="#" data-wiki="${esc(title.trim())}">${esc(title.trim())}</a>`
-  );
-  result = result.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  result = result.replace(/~~(.+?)~~/g, '<del>$1</del>');
-  return result;
+let result = esc(text);
+result = result.replace(/\[\[([^\]]+)\]\]/g, (_, title) =>
+`<a href="#" data-wiki="${esc(title.trim())}">${esc(title.trim())}</a>`);
+result = result.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+result = result.replace(/~~(.+?)~~/g, '<del>$1</del>');
+return result;
 }
 
+/* 본문 렌더링 및 목차용 ID 생성 */
 function renderText(raw) {
-  let output = '';
-  let paragraph = [];
-  let list = false;
+let output = '';
+let paragraph = [];
+let list = false;
+let headingIndex = 0;
 
-  const flush = () => {
-    if (paragraph.length) {
-      output += '<p>' + inline(paragraph.join(' ')) + '</p>';
-      paragraph = [];
-    }
-  };
+const flush = () => {
+if (paragraph.length) {
+output += '<p>' + inline(paragraph.join(' ')) + '</p>';
+paragraph = [];
+}
+};
 
-  const endList = () => {
-    if (list) {
-      output += '</ul>';
-      list = false;
-    }
-  };
+const endList = () => {
+if (list) { output += '</ul>'; list = false; }
+};
 
-  for (const line of (raw || '').split(/\r?\n/)) {
-    if (line.startsWith('## ') || line.startsWith('### ')) {
-      flush();
-      endList();
-      const level = line.startsWith('### ') ? 3 : 2;
-      output += `<h${level}>${inline(line.slice(level + 1))}</h${level}>`;
-    } else if (line.startsWith('> ')) {
-      flush();
-      endList();
-      output += `<blockquote>${inline(line.slice(2))}</blockquote>`;
-    } else if (line.startsWith('- ')) {
-      flush();
-      if (!list) {
-        output += '<ul>';
-        list = true;
-      }
-      output += `<li>${inline(line.slice(2))}</li>`;
-    } else if (!line.trim()) {
-      flush();
-      endList();
-    } else {
-      endList();
-      paragraph.push(line.trim());
-    }
-  }
+for (const line of (raw || '').split(/\r?\n/)) {
+if (line.startsWith('## ') || line.startsWith('### ')) {
+flush();
+endList();
+const level = line.startsWith('### ') ? 3 : 2;
+const text = line.slice(level + 1);
+const id = `wiki-heading-${headingIndex++}`;
+output += `<h${level} id="${id}">${inline(text)}</h${level}>`;
+} else if (line.startsWith('> ')) {
+flush();
+endList();
+output += `<blockquote>${inline(line.slice(2))}</blockquote>`;
+} else if (line.startsWith('- ')) {
+flush();
+if (!list) { output += '<ul>'; list = true; }
+output += `<li>${inline(line.slice(2))}</li>`;
+} else if (!line.trim()) {
+flush();
+endList();
+} else {
+endList();
+paragraph.push(line.trim());
+}
+}
 
-  flush();
-  endList();
-  return output || '<p>내용이 없습니다.</p>';
+flush();
+endList();
+return output || '<p>내용이 없습니다.</p>';
 }
 
 function render() {
-  const doc = docs.find(d => d.id === activeId) || docs[0];
+if (viewMode === 'list') return;
 
-  if (!doc) {
-    $('article').innerHTML =
-      '<h1>우초유코 위키</h1><p>아직 문서가 없습니다.</p>';
-    return;
-  }
+const doc = docs.find(d => String(d.id) === String(activeId)) || docs[0];
 
-  activeId = doc.id;
-
-  const info = (doc.info || '')
-    .split('\n')
-    .filter(Boolean)
-    .map(line => {
-      const i = line.indexOf(':');
-      return i < 0
-        ? ['항목', line]
-        : [line.slice(0, i), line.slice(i + 1).trim()];
-    });
-
-  const headings = [...(doc.content || '').matchAll(/^(## |### )(.+)$/gm)]
-    .map(match => match[2]);
-
-  $('article').innerHTML = `
-    <div class="titlebar">
-      <h1 class="title">${esc(doc.title)}</h1>
-      <div class="actions">
-        ${isAdmin ? `
-          <button class="btn" id="edit">✎ 편집</button>
-          <button class="btn" id="delete">삭제</button>
-        ` : ''}
-      </div>
-    </div>
-
-    <div class="muted">
-      최근 수정: ${doc.updated_at
-        ? new Date(doc.updated_at).toLocaleString('ko-KR') : '-'}
-    </div>
-
-    <div class="category">
-      <b>분류:</b> ${esc(doc.category || '미분류')}
-    </div>
-
-    ${doc.spoiler ? `
-      <div class="notice"><b>⚠️ 스포일러 주의</b></div>
-    ` : ''}
-
-    ${doc.image || info.length ? `
-      <table class="info">
-        <tr><td colspan="2">${esc(doc.title)}</td></tr>
-        ${doc.image ? `
-          <tr><td colspan="2">
-            <img src="${esc(doc.image)}" alt="">
-          </td></tr>
-        ` : ''}
-        ${info.map(([key, value]) => `
-          <tr>
-            <td class="infolabel">${esc(key)}</td>
-            <td>${esc(value)}</td>
-          </tr>
-        `).join('')}
-      </table>
-    ` : ''}
-
-    ${headings.length ? `
-      <nav class="toc">
-        <b>목차</b>
-        <ol>${headings.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
-      </nav>
-    ` : ''}
-
-    <div class="body">${renderText(doc.content)}</div>
-    <div class="foot">우초유코 위키 · 누구나 열람 가능</div>
-  `;
-
-  $('popular').innerHTML = docs.slice(0, 5)
-    .map(d => `<li><a data-id="${d.id}">${esc(d.title)}</a></li>`)
-    .join('');
-
-  $('recent').innerHTML = [...docs]
-    .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
-    .slice(0, 5)
-    .map(d => `
-      <p><a data-id="${d.id}">${esc(d.title)}</a><br>
-      <small>${d.updated_at
-        ? new Date(d.updated_at).toLocaleString('ko-KR') : ''}</small></p>
-    `).join('');
-
-  $('categories').innerHTML =
-    [...new Set(docs.map(d => d.category || '미분류'))]
-      .map(c => `<span>${esc(c)}</span>`).join(' · ');
+if (!doc) {
+$('article').innerHTML = '<h1>우초유코 위키</h1><p>아직 문서가 없습니다.</p>';
+return;
 }
 
+activeId = doc.id;
+viewMode = 'article';
+
+const info = (doc.info || '').split('\n').filter(Boolean).map(line => {
+const i = line.indexOf(':');
+return i < 0 ? ['항목', line] : [line.slice(0, i), line.slice(i + 1).trim()];
+});
+
+const headings = [];
+(doc.content || '').split(/\r?\n/).forEach(line => {
+if (line.startsWith('## ') || line.startsWith('### ')) {
+const level = line.startsWith('### ') ? 3 : 2;
+headings.push({
+text:line.slice(level + 1),
+level,
+id:`wiki-heading-${headings.length}`
+});
+}
+});
+
+const isFavorite = favoriteIds().includes(String(doc.id));
+
+$('article').innerHTML = `
+<div class="titlebar">
+<h1 class="title">${esc(doc.title)}</h1>
+<div class="actions">
+<button class="btn" id="toggleFavorite">${isFavorite ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기 추가'}</button>
+${isAdmin ? '<button class="btn" id="edit">✎ 편집</button><button class="btn" id="delete">삭제</button>' : ''}
+</div>
+</div>
+
+<div class="muted">최근 수정: ${doc.updated_at ? new Date(doc.updated_at).toLocaleString('ko-KR') : '-'}</div>
+<div class="category"><b>분류:</b> ${esc(doc.category || '미분류')}</div>
+
+${doc.spoiler ? '<div class="notice"><b>⚠️ 스포일러 주의</b></div>' : ''}
+
+${doc.image || info.length ? `
+<table class="info">
+<tr><td colspan="2">${esc(doc.title)}</td></tr>
+${doc.image ? `<tr><td colspan="2"><img src="${esc(doc.image)}" alt=""></td></tr>` : ''}
+${info.map(([key,value]) => `<tr><td class="infolabel">${esc(key)}</td><td>${esc(value)}</td></tr>`).join('')}
+</table>` : ''}
+
+${headings.length ? `
+<nav class="toc"><b>목차</b><ol>
+${headings.map(h => `<li><a class="${h.level === 3 ? 'sub' : ''}" href="#${h.id}">${esc(h.text)}</a></li>`).join('')}
+</ol></nav>` : ''}
+
+<div class="body">${renderText(doc.content)}</div>
+<div class="foot">우초유코 위키 · 누구나 열람 가능</div>
+`;
+
+$('popular').innerHTML = docs.slice(0,5).map(d =>
+`<li><a href="#" data-id="${esc(d.id)}">${esc(d.title)}</a></li>`).join('');
+
+$('recent').innerHTML = [...docs]
+.sort((a,b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0))
+.slice(0,5).map(d => `
+<p><a href="#" data-id="${esc(d.id)}">${esc(d.title)}</a><br>
+<small>${d.updated_at ? new Date(d.updated_at).toLocaleString('ko-KR') : ''}</small></p>
+`).join('');
+
+const categories = [...new Set(docs.map(d => d.category || '미분류'))]
+.sort((a,b) => a.localeCompare(b,'ko'));
+
+$('categories').innerHTML = categories.length
+? categories.map(c => `
+<button class="side-link" data-category="${esc(c)}">
+▸ ${esc(c)} (${docs.filter(d => (d.category || '미분류') === c).length})
+</button>`).join('')
+: '<span class="muted">분류가 없습니다.</span>';
+}
+
+/* 서버에서 문서 불러오기 */
 async function refresh() {
-  const { data, error } = await db
-    .from('wiki_documents')
-    .select('*')
-    .order('updated_at', { ascending: false });
+const {data,error} = await db
+.from('wiki_documents')
+.select('*')
+.order('updated_at',{ascending:false});
 
-  if (error) {
-    console.error(error);
-    $('connection').textContent = '문서 불러오기 실패';
-    toast('문서 목록을 불러오지 못했습니다: ' + error.message);
-    return;
-  }
-
-  docs = data || [];
-
-  if (!docs.some(d => d.id === activeId)) {
-    activeId = docs[0]?.id || null;
-  }
-
-  render();
+if (error) {
+console.error(error);
+$('connection').textContent = '문서 불러오기 실패';
+toast('문서 목록을 불러오지 못했습니다: ' + error.message);
+return;
 }
 
+docs = data || [];
+favoriteIds();
+
+if (!docs.some(d => String(d.id) === String(activeId))) {
+activeId = docs[0]?.id ?? null;
+}
+
+if (viewMode === 'list') {
+if (selectedCategory) showCategory(selectedCategory);
+else showFavorites();
+} else {
+render();
+}
+}
+
+/* 문서 편집창 */
 function openEditor(doc = null) {
-  if (!isAdmin) {
-    toast('관리자 비밀번호를 먼저 입력하세요.');
-    return;
-  }
-
-  editId = doc?.id || null;
-  $('formTitle').textContent = doc ? '문서 편집' : '새 문서';
-
-  $('fTitle').value = doc?.title || '';
-  $('fCategory').value = doc?.category || '';
-  $('fSummary').value = doc?.summary || '';
-  $('fImage').value = doc?.image || '';
-  $('fType').value = doc?.type || '일반 문서';
-  $('fSpoiler').value = String(!!doc?.spoiler);
-  $('fInfo').value = doc?.info || '';
-  $('fContent').value = doc?.content || '';
-
-  $('editor').classList.add('show');
+if (!isAdmin) {
+toast('관리자 로그인을 먼저 해주세요.');
+return;
 }
 
-/* 관리자 비밀번호 입력 */
+editId = doc?.id || null;
+$('formTitle').textContent = doc ? '문서 편집' : '새 문서';
+$('fTitle').value = doc?.title || '';
+$('fCategory').value = doc?.category || '';
+$('fSummary').value = doc?.summary || '';
+$('fImage').value = doc?.image || '';
+$('fType').value = doc?.type || '일반 문서';
+$('fSpoiler').value = String(!!doc?.spoiler);
+$('fInfo').value = doc?.info || '';
+$('fContent').value = doc?.content || '';
+$('editor').classList.add('show');
+}
+
+/* 관리자 로그인 */
 $('loginBtn').onclick = () => $('auth').classList.add('show');
 
 $('cancelAuth').onclick = () => {
-  $('auth').classList.remove('show');
-  $('password').value = '';
+$('auth').classList.remove('show');
+$('password').value = '';
 };
 
 $('authForm').onsubmit = async event => {
-  event.preventDefault();
+event.preventDefault();
 
-  const password = $('password').value;
+const password = $('password').value;
+if (!password) { toast('비밀번호를 입력하세요.'); return; }
 
-  if (!password) {
-    toast('비밀번호를 입력하세요.');
-    return;
-  }
+const {data,error} = await db.auth.signInWithPassword({
+email:ADMIN_EMAIL,
+password
+});
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email: ADMIN_EMAIL,
-    password
-  });
+$('password').value = '';
 
-  $('password').value = '';
+if (error) {
+console.error(error);
+toast('비밀번호가 틀렸거나 관리자 인증에 실패했습니다.');
+return;
+}
 
-  if (error) {
-    console.error(error);
-    toast('비밀번호가 틀렸거나 관리자 인증에 실패했습니다.');
-    return;
-  }
+user = data.user;
+isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
-  user = data.user;
-  isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+if (!isAdmin) {
+await db.auth.signOut();
+user = null;
+toast('관리자 계정이 아닙니다.');
+return;
+}
 
-  if (!isAdmin) {
-    await db.auth.signOut();
-    user = null;
-    toast('관리자 계정이 아닙니다.');
-    return;
-  }
-
-  $('auth').classList.remove('show');
-  setAuth();
-  render();
-  toast('관리자 편집 모드가 활성화됐습니다.');
+$('auth').classList.remove('show');
+setAuth();
+render();
+toast('관리자 편집 모드가 활성화됐습니다.');
 };
 
 /* 로그아웃 */
 $('logoutBtn').onclick = async () => {
-  await db.auth.signOut();
-  user = null;
-  isAdmin = false;
-  setAuth();
-  render();
-  toast('로그아웃했습니다.');
+await db.auth.signOut();
+user = null;
+isAdmin = false;
+setAuth();
+render();
+toast('로그아웃했습니다.');
 };
 
-/* 새 문서 */
+/* 새 문서 및 편집창 */
 $('newBtn').onclick = () => openEditor(null);
 $('cancel').onclick = () => $('editor').classList.remove('show');
 
 /* 문서 저장 */
 $('docForm').onsubmit = async event => {
-  event.preventDefault();
+event.preventDefault();
 
-  if (!isAdmin) {
-    toast('관리자 권한이 필요합니다.');
-    return;
-  }
+if (!isAdmin) {
+toast('관리자 권한이 필요합니다.');
+return;
+}
 
-  const payload = {
-    title: $('fTitle').value.trim(),
-    category: $('fCategory').value.trim(),
-    summary: $('fSummary').value.trim(),
-    image: $('fImage').value.trim(),
-    type: $('fType').value,
-    spoiler: $('fSpoiler').value === 'true',
-    info: $('fInfo').value,
-    content: $('fContent').value,
-    updated_at: new Date().toISOString()
-  };
-
-  if (!payload.title || !payload.content) {
-    toast('제목과 본문을 입력하세요.');
-    return;
-  }
-
-  const query = editId
-    ? db.from('wiki_documents').update(payload).eq('id', editId)
-    : db.from('wiki_documents').insert(payload);
-
-  const { data, error } = await query.select().single();
-
-  if (error) {
-    console.error(error);
-    toast('저장 실패: ' + error.message);
-    return;
-  }
-
-  activeId = data.id;
-  $('editor').classList.remove('show');
-  await refresh();
-  toast('문서를 저장했습니다.');
+const payload = {
+title:$('fTitle').value.trim(),
+category:$('fCategory').value.trim(),
+summary:$('fSummary').value.trim(),
+image:$('fImage').value.trim(),
+type:$('fType').value,
+spoiler:$('fSpoiler').value === 'true',
+info:$('fInfo').value,
+content:$('fContent').value,
+updated_at:new Date().toISOString()
 };
 
-/* 문서 편집과 삭제 */
+if (!payload.title || !payload.content.trim()) {
+toast('제목과 본문을 입력하세요.');
+return;
+}
+
+const query = editId
+? db.from('wiki_documents').update(payload).eq('id',editId)
+: db.from('wiki_documents').insert(payload);
+
+const {data,error} = await query.select().single();
+
+if (error) {
+console.error(error);
+toast('저장 실패: ' + error.message);
+return;
+}
+
+activeId = data.id;
+viewMode = 'article';
+selectedCategory = '';
+$('editor').classList.remove('show');
+await refresh();
+toast('문서를 저장했습니다.');
+};
+
+/* 문서 영역 클릭 */
 $('article').addEventListener('click', async event => {
-  if (event.target.id === 'edit') {
-    openEditor(docs.find(d => d.id === activeId));
-    return;
-  }
+if (event.target.closest('#toggleFavorite')) {
+toggleFavorite();
+return;
+}
 
-  if (event.target.id === 'delete') {
-    if (!isAdmin) return;
+if (event.target.closest('#backToArticle')) {
+viewMode = 'article';
+selectedCategory = '';
+render();
+return;
+}
 
-    const doc = docs.find(d => d.id === activeId);
+if (event.target.id === 'edit') {
+openEditor(docs.find(d => String(d.id) === String(activeId)));
+return;
+}
 
-    if (doc && confirm(`"${doc.title}" 문서를 삭제할까요?`)) {
-      const { error } = await db
-        .from('wiki_documents')
-        .delete()
-        .eq('id', doc.id);
+if (event.target.id === 'delete') {
+if (!isAdmin) return;
 
-      if (error) {
-        toast('삭제 실패: ' + error.message);
-        return;
-      }
+const doc = docs.find(d => String(d.id) === String(activeId));
 
-      activeId = null;
-      await refresh();
-      toast('문서를 삭제했습니다.');
-    }
-    return;
-  }
+if (doc && confirm(`"${doc.title}" 문서를 삭제할까요?`)) {
+const {error} = await db.from('wiki_documents').delete().eq('id',doc.id);
 
-  const link = event.target.closest('[data-id],[data-wiki]');
+if (error) {
+toast('삭제 실패: ' + error.message);
+return;
+}
 
-  if (link) {
-    event.preventDefault();
+activeId = null;
+viewMode = 'article';
+await refresh();
+toast('문서를 삭제했습니다.');
+}
+return;
+}
 
-    const doc = link.dataset.id
-      ? docs.find(d => d.id === link.dataset.id)
-      : byTitle(link.dataset.wiki);
+const link = event.target.closest('[data-id],[data-wiki]');
 
-    if (doc) {
-      activeId = doc.id;
-      render();
-    } else if (link.dataset.wiki) {
-      toast('해당 문서가 아직 없습니다.');
-    }
-  }
+if (link) {
+event.preventDefault();
+
+const doc = link.dataset.id
+? docs.find(d => String(d.id) === String(link.dataset.id))
+: byTitle(link.dataset.wiki);
+
+if (doc) {
+activeId = doc.id;
+viewMode = 'article';
+selectedCategory = '';
+render();
+window.scrollTo({top:0,behavior:'smooth'});
+} else if (link.dataset.wiki) {
+toast('해당 문서가 아직 없습니다.');
+}
+}
 });
 
+/* 사이드바 문서 및 분류 클릭 */
 document.querySelector('aside').addEventListener('click', event => {
-  const link = event.target.closest('[data-id]');
-  if (link) {
-    activeId = link.dataset.id;
-    render();
-  }
+const link = event.target.closest('[data-id]');
+
+if (link) {
+activeId = link.dataset.id;
+viewMode = 'article';
+selectedCategory = '';
+render();
+}
+
+const category = event.target.closest('[data-category]');
+
+if (category) {
+showCategory(category.dataset.category);
+window.scrollTo({top:0,behavior:'smooth'});
+}
 });
 
-/* 검색 */
+/* 상단 도구 */
+$('favoriteBtn').onclick = showFavorites;
+$('randomBtn').onclick = openRandomDocument;
+$('themeBtn').onclick = toggleTheme;
+
+$('homeBtn').onclick = event => {
+event.preventDefault();
+viewMode = 'article';
+selectedCategory = '';
+render();
+window.scrollTo({top:0,behavior:'smooth'});
+};
+
+/* 검색 기능 */
 $('search').oninput = () => {
-  const query = $('search').value.trim().toLowerCase();
-  const results = $('results');
+const query = $('search').value.trim().toLocaleLowerCase();
+const results = $('results');
 
-  if (!query) {
-    results.style.display = 'none';
-    return;
-  }
+if (!query) {
+results.style.display = 'none';
+results.innerHTML = '';
+return;
+}
 
-  const hits = docs.filter(d =>
-    (d.title + ' ' + d.content + ' ' + d.category + ' ' + d.summary)
-      .toLowerCase().includes(query)
-  ).slice(0, 10);
+const hits = docs.filter(d =>
+[d.title,d.content,d.category,d.summary,d.type,d.info]
+.some(value => String(value || '').toLocaleLowerCase().includes(query))
+).slice(0,15);
 
-  results.innerHTML = hits.map(d => `
-    <button data-searchid="${d.id}">
-      ${esc(d.title)}
-      <small>${esc(d.summary || '')}</small>
-    </button>
-  `).join('') || '<div style="padding:10px">검색 결과가 없습니다.</div>';
+results.innerHTML = hits.map(d => `
+<button data-searchid="${esc(d.id)}">
+${esc(d.title)}
+<small>${esc(d.category || '미분류')} · ${esc(d.summary || d.type || '')}</small>
+</button>
+`).join('') || '<div style="padding:10px" class="muted">검색 결과가 없습니다.</div>';
 
-  results.style.display = 'block';
+results.style.display = 'block';
 };
 
 $('results').onclick = event => {
-  const button = event.target.closest('[data-searchid]');
+const button = event.target.closest('[data-searchid]');
+if (!button) return;
 
-  if (button) {
-    activeId = button.dataset.searchid;
-    render();
-    $('results').style.display = 'none';
-    $('search').value = '';
-  }
+activeId = button.dataset.searchid;
+viewMode = 'article';
+selectedCategory = '';
+render();
+$('results').style.display = 'none';
+$('search').value = '';
 };
 
-/* 시작 및 서버 연결 */
+document.addEventListener('click', event => {
+if (!event.target.closest('.search')) {
+$('results').style.display = 'none';
+}
+});
+
+/* Supabase 시작 */
 async function start() {
-  if (!SUPABASE_URL.startsWith('https://') ||
-      !SUPABASE_ANON_KEY.startsWith('sb_publishable_')) {
-    throw new Error('Supabase URL 또는 공개 키 설정을 확인하세요.');
-  }
+if (!SUPABASE_URL.startsWith('https://') ||
+!SUPABASE_ANON_KEY.startsWith('sb_publishable_')) {
+throw new Error('Supabase URL 또는 공개 키 설정을 확인하세요.');
+}
 
-  db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
-  });
+db = createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:true
+}
+});
 
-  const { data, error } = await db.auth.getSession();
+const {data,error} = await db.auth.getSession();
+if (error) throw error;
 
-  if (error) throw error;
+user = data.session?.user || null;
+isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
-  user = data.session?.user || null;
-  isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+if (user && !isAdmin) {
+await db.auth.signOut();
+user = null;
+isAdmin = false;
+}
 
-  if (user && !isAdmin) {
-    await db.auth.signOut();
-    user = null;
-    isAdmin = false;
-  }
+setAuth();
 
-  setAuth();
+$('connection').textContent = '서버 연결 완료';
+$('connection').classList.remove('off');
 
-  $('connection').textContent = '서버 연결 완료';
-  $('connection').classList.remove('off');
+await refresh();
 
-  await refresh();
+db.auth.onAuthStateChange((_event,session) => {
+user = session?.user || null;
+isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+setAuth();
+render();
+});
 
-  db.auth.onAuthStateChange((_event, session) => {
-    user = session?.user || null;
-    isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-    setAuth();
-    render();
-  });
-
-  db.channel('wiki-live-changes')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'wiki_documents' },
-      () => refresh()
-    )
-    .subscribe(status => {
-      if (status === 'CHANNEL_ERROR') {
-        console.error('실시간 구독 연결에 실패했습니다.');
-      }
-    });
+db.channel('wiki-live-changes')
+.on('postgres_changes',{
+event:'*',
+schema:'public',
+table:'wiki_documents'
+},() => refresh())
+.subscribe(status => {
+if (status === 'CHANNEL_ERROR') {
+console.error('실시간 구독 연결에 실패했습니다.');
+}
+});
 }
 
 start().catch(error => {
-  console.error(error);
-  $('connection').textContent = '연결 오류';
-  $('connection').classList.add('off');
-  $('article').innerHTML = `
-    <h1>서버 연결 실패</h1>
-    <div class="notice">${esc(error.message || '알 수 없는 오류')}</div>
-    <p>Supabase URL, 공개 키, 인터넷 연결 및 데이터베이스 설정을 확인하세요.</p>
-  `;
+console.error(error);
+$('connection').textContent = '연결 오류';
+$('connection').classList.add('off');
+$('article').innerHTML = `
+<h1>서버 연결 실패</h1>
+<div class="notice">${esc(error.message || '알 수 없는 오류')}</div>
+<p>Supabase URL, 공개 키, 인터넷 연결 및 데이터베이스 설정을 확인하세요.</p>`;
 });
 </script>
 </body>
