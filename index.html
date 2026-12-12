@@ -48,12 +48,15 @@ button{cursor:pointer}
 .toc{display:table;background:var(--soft);border:1px solid var(--line);padding:10px 18px;margin:15px 0}
 .toc a{display:block;padding:2px 0}
 .toc a.sub{padding-left:18px;font-size:13px}
+.toc ol{list-style:none;padding-left:0;margin:5px 0 0}
+.toc li{list-style:none}
 .body a,.sidebox a{color:var(--link);cursor:pointer;text-decoration:none}
 .body a:hover,.sidebox a:hover{text-decoration:underline}
 .body h2{border-bottom:1px solid var(--line);margin-top:26px;clear:left;scroll-margin-top:80px}
 .body h3{scroll-margin-top:80px}
 .body blockquote{border-left:4px solid var(--brand);background:var(--soft);padding:9px 14px;margin-left:0}
 .body ul{padding-left:24px}
+.body del{color:var(--muted);opacity:.72}
 .foot{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;font-size:13px;color:var(--muted);clear:both}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:30;align-items:center;justify-content:center;padding:14px}
 .overlay.show{display:flex}
@@ -81,44 +84,44 @@ button{cursor:pointer}
 .doc-card button{border:0;background:transparent;color:var(--link);font-weight:bold;padding:0;text-align:left}
 .empty{color:var(--muted);padding:12px 0}
 
-/* 전체 문서 보기 추가 스타일 */
+/* 전체 문서 보기 */
 .all-doc-search{
-  width:100%;
-  padding:11px;
-  border:1px solid var(--line);
-  border-radius:5px;
-  background:var(--field);
-  color:var(--text);
-  margin:12px 0;
+  width:100%;padding:11px;border:1px solid var(--line);
+  border-radius:5px;background:var(--field);color:var(--text);margin:12px 0;
 }
-.all-doc-count{
-  color:var(--muted);
-  font-size:13px;
-  margin:5px 0 12px;
-}
+.all-doc-count{color:var(--muted);font-size:13px;margin:5px 0 12px}
 .all-doc-item{
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:12px;
-  margin:9px 0;
-  background:var(--paper);
+  border:1px solid var(--line);border-radius:6px;
+  padding:12px;margin:9px 0;background:var(--paper);
 }
-.all-doc-item:hover{
-  border-color:var(--brand);
-  background:var(--soft);
-}
+.all-doc-item:hover{border-color:var(--brand);background:var(--soft)}
 .all-doc-item button{
-  border:0;
-  background:transparent;
-  color:var(--link);
-  font-size:16px;
-  font-weight:bold;
-  padding:0;
-  text-align:left;
+  border:0;background:transparent;color:var(--link);
+  font-size:16px;font-weight:bold;padding:0;text-align:left;
 }
 .all-doc-item button:hover{text-decoration:underline}
 .all-doc-item p{margin:4px 0}
 .all-doc-item small{color:var(--muted)}
+
+/* 본문 편집 도구 */
+.editor-toolbar{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px;
+  padding:9px;background:var(--soft);
+  border:1px solid var(--line);border-radius:5px 5px 0 0;
+  border-bottom:0;
+}
+.editor-toolbar button{
+  padding:6px 11px;border:1px solid var(--line);
+  border-radius:4px;background:var(--paper);color:var(--text);
+}
+.editor-toolbar button:hover{border-color:var(--brand)}
+.editor-toolbar input[type="color"]{
+  width:38px;height:34px;padding:2px;
+  border:1px solid var(--line);border-radius:4px;
+  background:var(--paper);cursor:pointer;
+}
+.editor-toolbar label{font-size:13px;font-weight:bold}
+#fContent{border-radius:0 0 5px 5px}
 @media(max-width:950px){.topin{flex-wrap:wrap}.search{order:5;flex-basis:100%}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.info{float:none;width:100%;margin:0 0 14px}.paper{padding:15px}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.titlebar{display:block}.actions{margin-bottom:10px}.topin{gap:6px}.logo{width:100%}}
@@ -171,8 +174,16 @@ button{cursor:pointer}
 <div class="field full"><label>인포박스 (한 줄에 항목: 내용)</label><textarea id="fInfo" style="min-height:75px"></textarea></div>
 <div class="field full">
 <label>본문 *</label>
+
+<div class="editor-toolbar">
+<button type="button" id="boldBtn"><b>B</b> 굵게</button>
+<label for="textColor">글씨 색상</label>
+<input type="color" id="textColor" value="#ff0000" title="글씨 색상 선택">
+<button type="button" id="colorBtn">색상 적용</button>
+</div>
+
 <textarea id="fContent" required placeholder="## 1. 개요&#10;내용&#10;&#10;## 2. 상세&#10;[[다른 문서]]&#10;- 목록&#10;> 인용문"></textarea>
-<small class="muted">문법: ## 제목, ### 소제목, - 목록, &gt; 인용, [[문서 제목]] 내부 링크, **굵게**, ~~취소선~~</small>
+<small class="muted">문법: ## 제목, ### 소제목, - 목록, &gt; 인용, [[문서 제목]] 내부 링크, **굵게**, ~~취소선~~. 글씨 색상은 도구에서 선택한 뒤 적용할 수 있습니다.</small>
 </div>
 </div>
 <div class="modalfoot"><button type="button" class="btn" id="cancel">취소</button><button class="btn primary">저장</button></div>
@@ -307,12 +318,7 @@ const query = allDocsQuery.trim().toLocaleLowerCase();
 
 const filtered = docs.filter(d => {
 const searchable = [
-d.title,
-d.content,
-d.category,
-d.summary,
-d.type,
-d.info
+d.title,d.content,d.category,d.summary,d.type,d.info
 ].join(' ').toLocaleLowerCase();
 
 return searchable.includes(query);
@@ -321,38 +327,33 @@ return searchable.includes(query);
 $('article').innerHTML = `
 <h1 class="title">📚 위키 전체 문서</h1>
 <p>우초유코 위키에 등록된 모든 문서를 한곳에서 확인할 수 있습니다.</p>
-
-<input
-  id="allDocsSearch"
-  class="all-doc-search"
-  type="search"
-  placeholder="문서 제목, 본문, 분류, 요약 검색..."
-  value="${esc(allDocsQuery)}"
->
-
+<input id="allDocsSearch" class="all-doc-search" type="search"
+placeholder="문서 제목, 본문, 분류, 요약 검색..."
+value="${esc(allDocsQuery)}">
 <div class="all-doc-count">
 전체 문서 ${docs.length}개 · 검색 결과 ${filtered.length}개
 </div>
-
 ${filtered.length ? `
 <ol class="doc-list">
 ${filtered.map(d => `
-<li>
-<div class="all-doc-item">
+<li><div class="all-doc-item">
 <button data-all-doc="${esc(d.id)}">${esc(d.title)}</button>
 <p>${esc(d.summary || '등록된 요약이 없습니다.')}</p>
-<small>
-분류: ${esc(d.category || '미분류')}
- · 유형: ${esc(d.type || '일반 문서')}
-</small>
-</div>
-</li>
-`).join('')}
-</ol>
-` : '<p class="empty">검색 결과가 없습니다.</p>'}
-
+<small>분류: ${esc(d.category || '미분류')} · 유형: ${esc(d.type || '일반 문서')}</small>
+</div></li>`).join('')}
+</ol>` : '<p class="empty">검색 결과가 없습니다.</p>'}
 <button class="btn" id="backToArticle">현재 문서로 돌아가기</button>
 `;
+
+const searchInput = $('allDocsSearch');
+searchInput.addEventListener('input', event => {
+allDocsQuery = event.target.value;
+const cursor = event.target.selectionStart;
+renderAllDocuments();
+const newInput = $('allDocsSearch');
+newInput.focus();
+newInput.setSelectionRange(cursor, cursor);
+});
 }
 
 function openRandomDocument() {
@@ -377,12 +378,22 @@ document.documentElement.classList.add('dark');
 $('themeBtn').textContent = '☀️ 라이트 모드';
 }
 
+/* 본문 안의 글씨 꾸미기 */
 function inline(text) {
 let result = esc(text);
+
 result = result.replace(/\[\[([^\]]+)\]\]/g, (_, title) =>
 `<a href="#" data-wiki="${esc(title.trim())}">${esc(title.trim())}</a>`);
+
 result = result.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 result = result.replace(/~~(.+?)~~/g, '<del>$1</del>');
+
+/* 사용자가 지정한 색상 표시: {{color:#ff0000}}글씨{{/color}} */
+result = result.replace(
+/\{\{color:(#[0-9a-fA-F]{6})\}\}([\s\S]*?)\{\{\/color\}\}/g,
+'<span style="color:$1">$2</span>'
+);
+
 return result;
 }
 
@@ -412,17 +423,21 @@ const level = line.startsWith('### ') ? 3 : 2;
 const text = line.slice(level + 1);
 const id = `wiki-heading-${headingIndex++}`;
 output += `<h${level} id="${id}">${inline(text)}</h${level}>`;
+
 } else if (line.startsWith('> ')) {
 flush();
 endList();
 output += `<blockquote>${inline(line.slice(2))}</blockquote>`;
-} else if (line.startsWith('- ')) {
+
+} else if (/^-\s?/.test(line)) {
 flush();
 if (!list) { output += '<ul>'; list = true; }
-output += `<li>${inline(line.slice(2))}</li>`;
+output += `<li>${inline(line.replace(/^-\s?/, ''))}</li>`;
+
 } else if (!line.trim()) {
 flush();
 endList();
+
 } else {
 endList();
 paragraph.push(line.trim());
@@ -547,6 +562,36 @@ else showFavorites();
 render();
 }
 }
+
+/* 편집기에서 선택한 글씨를 꾸미는 기능 */
+function wrapSelectedText(before, after, placeholder) {
+const textarea = $('fContent');
+const start = textarea.selectionStart;
+const end = textarea.selectionEnd;
+const value = textarea.value;
+const selected = value.slice(start, end);
+const replacement = before + (selected || placeholder) + after;
+
+textarea.setRangeText(replacement, start, end, 'select');
+textarea.focus();
+
+if (!selected) {
+const selectionStart = start + before.length;
+const selectionEnd = selectionStart + placeholder.length;
+textarea.setSelectionRange(selectionStart, selectionEnd);
+}
+}
+
+/* 굵게 버튼 */
+$('boldBtn').onclick = () => {
+wrapSelectedText('**', '**', '굵게 표시할 글씨');
+};
+
+/* 글씨 색상 버튼 */
+$('colorBtn').onclick = () => {
+const color = $('textColor').value;
+wrapSelectedText(`{{color:${color}}}`, '{{/color}}', '색상을 바꿀 글씨');
+};
 
 /* 문서 편집창 */
 function openEditor(doc = null) {
@@ -741,18 +786,6 @@ window.scrollTo({top:0,behavior:'smooth'});
 } else if (link.dataset.wiki) {
 toast('해당 문서가 아직 없습니다.');
 }
-}
-});
-
-/* 전체 문서 검색창 */
-$('article').addEventListener('input', event => {
-if (event.target.id === 'allDocsSearch') {
-allDocsQuery = event.target.value;
-renderAllDocuments();
-
-const input = $('allDocsSearch');
-input.focus();
-input.setSelectionRange(allDocsQuery.length, allDocsQuery.length);
 }
 });
 
