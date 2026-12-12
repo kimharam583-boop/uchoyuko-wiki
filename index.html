@@ -80,6 +80,45 @@ button{cursor:pointer}
 .doc-card{border:1px solid var(--line);border-radius:5px;padding:10px;margin:9px 0}
 .doc-card button{border:0;background:transparent;color:var(--link);font-weight:bold;padding:0;text-align:left}
 .empty{color:var(--muted);padding:12px 0}
+
+/* 전체 문서 보기 추가 스타일 */
+.all-doc-search{
+  width:100%;
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:5px;
+  background:var(--field);
+  color:var(--text);
+  margin:12px 0;
+}
+.all-doc-count{
+  color:var(--muted);
+  font-size:13px;
+  margin:5px 0 12px;
+}
+.all-doc-item{
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:12px;
+  margin:9px 0;
+  background:var(--paper);
+}
+.all-doc-item:hover{
+  border-color:var(--brand);
+  background:var(--soft);
+}
+.all-doc-item button{
+  border:0;
+  background:transparent;
+  color:var(--link);
+  font-size:16px;
+  font-weight:bold;
+  padding:0;
+  text-align:left;
+}
+.all-doc-item button:hover{text-decoration:underline}
+.all-doc-item p{margin:4px 0}
+.all-doc-item small{color:var(--muted)}
 @media(max-width:950px){.topin{flex-wrap:wrap}.search{order:5;flex-basis:100%}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.info{float:none;width:100%;margin:0 0 14px}.paper{padding:15px}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.titlebar{display:block}.actions{margin-bottom:10px}.topin{gap:6px}.logo{width:100%}}
@@ -94,6 +133,7 @@ button{cursor:pointer}
 <input id="search" placeholder="제목·본문·분류 검색" autocomplete="off">
 <div id="results" class="result"></div>
 </div>
+<button id="allDocsBtn">📚 전체 문서</button>
 <button id="favoriteBtn">☆ 즐겨찾기</button>
 <button id="randomBtn">🎲 랜덤</button>
 <button id="themeBtn">🌙 다크 모드</button>
@@ -171,6 +211,7 @@ let isAdmin = false;
 let favorites = [];
 let viewMode = 'article';
 let selectedCategory = '';
+let allDocsQuery = '';
 
 try {
 const saved = JSON.parse(localStorage.getItem(FAVORITE_KEY) || '[]');
@@ -250,6 +291,68 @@ function showCategory(category) {
 selectedCategory = category;
 const list = docs.filter(d => (d.category || '미분류') === category);
 showDocumentList(`📚 분류: ${category}`, list, '이 분류에 등록된 문서가 없습니다.');
+}
+
+/* 전체 문서 보기 */
+function showAllDocuments() {
+viewMode = 'all';
+selectedCategory = '';
+allDocsQuery = '';
+renderAllDocuments();
+}
+
+/* 전체 문서 목록 및 검색 결과 표시 */
+function renderAllDocuments() {
+const query = allDocsQuery.trim().toLocaleLowerCase();
+
+const filtered = docs.filter(d => {
+const searchable = [
+d.title,
+d.content,
+d.category,
+d.summary,
+d.type,
+d.info
+].join(' ').toLocaleLowerCase();
+
+return searchable.includes(query);
+});
+
+$('article').innerHTML = `
+<h1 class="title">📚 위키 전체 문서</h1>
+<p>우초유코 위키에 등록된 모든 문서를 한곳에서 확인할 수 있습니다.</p>
+
+<input
+  id="allDocsSearch"
+  class="all-doc-search"
+  type="search"
+  placeholder="문서 제목, 본문, 분류, 요약 검색..."
+  value="${esc(allDocsQuery)}"
+>
+
+<div class="all-doc-count">
+전체 문서 ${docs.length}개 · 검색 결과 ${filtered.length}개
+</div>
+
+${filtered.length ? `
+<ol class="doc-list">
+${filtered.map(d => `
+<li>
+<div class="all-doc-item">
+<button data-all-doc="${esc(d.id)}">${esc(d.title)}</button>
+<p>${esc(d.summary || '등록된 요약이 없습니다.')}</p>
+<small>
+분류: ${esc(d.category || '미분류')}
+ · 유형: ${esc(d.type || '일반 문서')}
+</small>
+</div>
+</li>
+`).join('')}
+</ol>
+` : '<p class="empty">검색 결과가 없습니다.</p>'}
+
+<button class="btn" id="backToArticle">현재 문서로 돌아가기</button>
+`;
 }
 
 function openRandomDocument() {
@@ -332,7 +435,7 @@ return output || '<p>내용이 없습니다.</p>';
 }
 
 function render() {
-if (viewMode === 'list') return;
+if (viewMode === 'list' || viewMode === 'all') return;
 
 const doc = docs.find(d => String(d.id) === String(activeId)) || docs[0];
 
@@ -435,7 +538,9 @@ if (!docs.some(d => String(d.id) === String(activeId))) {
 activeId = docs[0]?.id ?? null;
 }
 
-if (viewMode === 'list') {
+if (viewMode === 'all') {
+renderAllDocuments();
+} else if (viewMode === 'list') {
 if (selectedCategory) showCategory(selectedCategory);
 else showFavorites();
 } else {
@@ -580,6 +685,18 @@ render();
 return;
 }
 
+/* 전체 문서 목록에서 문서 선택 */
+const allDocButton = event.target.closest('[data-all-doc]');
+
+if (allDocButton) {
+activeId = allDocButton.dataset.allDoc;
+viewMode = 'article';
+selectedCategory = '';
+render();
+window.scrollTo({top:0,behavior:'smooth'});
+return;
+}
+
 if (event.target.id === 'edit') {
 openEditor(docs.find(d => String(d.id) === String(activeId)));
 return;
@@ -627,6 +744,18 @@ toast('해당 문서가 아직 없습니다.');
 }
 });
 
+/* 전체 문서 검색창 */
+$('article').addEventListener('input', event => {
+if (event.target.id === 'allDocsSearch') {
+allDocsQuery = event.target.value;
+renderAllDocuments();
+
+const input = $('allDocsSearch');
+input.focus();
+input.setSelectionRange(allDocsQuery.length, allDocsQuery.length);
+}
+});
+
 /* 사이드바 문서 및 분류 클릭 */
 document.querySelector('aside').addEventListener('click', event => {
 const link = event.target.closest('[data-id]');
@@ -647,6 +776,7 @@ window.scrollTo({top:0,behavior:'smooth'});
 });
 
 /* 상단 도구 */
+$('allDocsBtn').onclick = showAllDocuments;
 $('favoriteBtn').onclick = showFavorites;
 $('randomBtn').onclick = openRandomDocument;
 $('themeBtn').onclick = toggleTheme;
