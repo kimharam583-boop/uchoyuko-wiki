@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -521,19 +522,16 @@ function inline(text) {
   result = result.replace(/~~(.+?)~~/g, '<del>$1</del>');
   result = result.replace(/\/\/(.+?)\/\//g, '<em>$1</em>');
 
-  /* 글씨 색상 */
   result = result.replace(
     /\{\{color:(#[0-9a-fA-F]{6})\}\}([\s\S]*?)\{\{\/color\}\}/g,
     '<span style="color:$1">$2</span>'
   );
 
-  /* 배경 색상 */
   result = result.replace(
     /\{\{bg:(#[0-9a-fA-F]{6})\}\}([\s\S]*?)\{\{\/bg\}\}/g,
     '<span style="background-color:$1">$2</span>'
   );
 
-  /* 글씨 크기: 10px~40px만 허용 */
   result = result.replace(
     /\{\{size:(\d{1,2})\}\}([\s\S]*?)\{\{\/size\}\}/g,
     (_, size, content) => {
@@ -542,7 +540,6 @@ function inline(text) {
     }
   );
 
-  /* 미리 지정된 글씨 색상 */
   const classes = {
     red:'color:#ff3333',
     blue:'color:#1685e8',
@@ -608,22 +605,28 @@ function renderText(raw) {
   return output || '<p>내용이 없습니다.</p>';
 }
 
-/* 수정 기록 저장 */
+/* 수정 기록 저장 - 실제 Supabase 테이블 구조에 맞춤 */
 async function saveRevision(doc, action = '수정') {
-  if (!isAdmin || !doc) return;
+  if (!isAdmin || !doc) return false;
 
-  const snapshot = {...doc};
-  const {error} = await db.from('wiki_revisions').insert({
+  const snapshot = {
+    ...doc,
+    _revisionAction:action
+  };
+
+  const {error} = await db.from('wiki_document_revisions').insert({
     document_id:String(doc.id),
     document_title:String(doc.title || ''),
-    snapshot,
-    action
+    snapshot
   });
 
   if (error) {
     console.error('수정 기록 저장 실패:', error);
     toast('수정 기록 저장에 실패했습니다: ' + error.message);
+    return false;
   }
+
+  return true;
 }
 
 /* 문서 수정 기록 열기 */
@@ -634,7 +637,7 @@ async function openHistory(doc) {
   $('historyList').innerHTML = '<p class="muted">수정 기록을 불러오는 중...</p>';
   $('historyModal').classList.add('show');
 
-  const {data,error} = await db.from('wiki_revisions')
+  const {data,error} = await db.from('wiki_document_revisions')
     .select('*')
     .eq('document_id', String(doc.id))
     .order('created_at', {ascending:false})
@@ -652,7 +655,7 @@ async function openHistory(doc) {
 
   $('historyList').innerHTML = data.map(row => `
     <div class="history-item">
-      <b>${esc(row.action || '수정 기록')}</b>
+      <b>${esc(row.snapshot?._revisionAction || '수정 기록')}</b>
       <p>${esc(row.document_title || '')}</p>
       <small class="muted">${new Date(row.created_at).toLocaleString('ko-KR')}</small>
       <p><button class="btn" data-restore-revision="${row.id}">이 기록으로 복원</button></p>
@@ -666,8 +669,11 @@ $('historyList').addEventListener('click', async event => {
   if (!button || !isAdmin) return;
 
   const revisionId = button.dataset.restoreRevision;
-  const {data,error} = await db.from('wiki_revisions')
-    .select('*').eq('id', revisionId).single();
+
+  const {data,error} = await db.from('wiki_document_revisions')
+    .select('*')
+    .eq('id', revisionId)
+    .single();
 
   if (error || !data) {
     toast('수정 기록을 불러오지 못했습니다.');
@@ -675,12 +681,14 @@ $('historyList').addEventListener('click', async event => {
   }
 
   const snapshot = data.snapshot;
+
   if (!snapshot || !snapshot.id) {
     toast('복원할 문서 데이터가 올바르지 않습니다.');
     return;
   }
 
   const current = docs.find(d => String(d.id) === String(snapshot.id));
+
   if (!current) {
     toast('현재 문서가 없습니다. 휴지통에서 먼저 복원해 주세요.');
     return;
@@ -688,10 +696,17 @@ $('historyList').addEventListener('click', async event => {
 
   if (!confirm(`"${snapshot.title}" 문서를 이 수정 기록으로 복원할까요?`)) return;
 
-  await saveRevision(current, '복원 전 자동 보관');
+  /* 복원 전에 현재 문서부터 자동 보관 */
+  const revisionSaved = await saveRevision(current, '복원 전 자동 보관');
+
+  if (!revisionSaved) {
+    toast('현재 문서를 안전하게 보관하지 못해 복원을 취소했습니다.');
+    return;
+  }
 
   const payload = {...snapshot};
   delete payload.id;
+  delete payload._revisionAction;
 
   const {error:saveError} = await db.from('wiki_documents')
     .update({...payload, updated_at:new Date().toISOString()})
@@ -703,10 +718,13 @@ $('historyList').addEventListener('click', async event => {
   }
 
   $('historyModal').classList.remove('show');
+
   await refresh();
+
   activeId = snapshot.id;
   viewMode = 'article';
   render();
+
   toast('수정 기록을 복원했습니다.');
 });
 
@@ -772,7 +790,16 @@ $('trashList').addEventListener('click', async event => {
       return;
     }
 
-    await db.from('wiki_document_trash').delete().eq('id', data.id);
+    const {error:trashDeleteError} = await db.from('wiki_document_trash')
+      .delete().eq('id', data.id);
+
+    if (trashDeleteError) {
+      toast('문서는 복원했지만 휴지통 항목 삭제에 실패했습니다: ' + trashDeleteError.message);
+      await openTrash();
+      await refresh();
+      return;
+    }
+
     await openTrash();
     await refresh();
     toast('문서를 복원했습니다.');
@@ -1248,9 +1275,18 @@ $('docForm').onsubmit = async event => {
     return;
   }
 
+  /* 기존 문서 수정 전 기록 보관 */
   if (editId) {
     const oldDoc = docs.find(d => String(d.id) === String(editId));
-    if (oldDoc) await saveRevision(oldDoc, '수정 전 자동 보관');
+
+    if (oldDoc) {
+      const revisionSaved = await saveRevision(oldDoc, '수정 전 자동 보관');
+
+      if (!revisionSaved) {
+        toast('수정 기록 저장에 실패해 문서 수정을 취소했습니다.');
+        return;
+      }
+    }
   }
 
   const query = editId
@@ -1315,10 +1351,18 @@ $('article').addEventListener('click', async event => {
     const doc = docs.find(d => String(d.id) === String(activeId));
 
     if (doc && confirm(`"${doc.title}" 문서를 삭제할까요?\n삭제된 문서는 휴지통에 보관됩니다.`)) {
-      await saveRevision(doc, '삭제 전 자동 보관');
 
+      /* 삭제 전 수정 기록 보관 */
+      const revisionSaved = await saveRevision(doc, '삭제 전 자동 보관');
+
+      if (!revisionSaved) {
+        toast('수정 기록 저장에 실패해 삭제를 취소했습니다.');
+        return;
+      }
+
+      /* 휴지통에 문서 보관 - 실제 DB 컬럼명 사용 */
       const {error:trashError} = await db.from('wiki_document_trash').insert({
-        document_id:String(doc.id),
+        original_document_id:String(doc.id),
         document_title:String(doc.title || ''),
         snapshot:doc
       });
@@ -1328,7 +1372,10 @@ $('article').addEventListener('click', async event => {
         return;
       }
 
-      const {error} = await db.from('wiki_documents').delete().eq('id',doc.id);
+      /* 휴지통 저장 성공 후 원본 삭제 */
+      const {error} = await db.from('wiki_documents')
+        .delete()
+        .eq('id',doc.id);
 
       if (error) {
         toast('삭제 실패: ' + error.message);
@@ -1338,7 +1385,9 @@ $('article').addEventListener('click', async event => {
       activeId = null;
       window.__lastViewedDoc = null;
       viewMode = 'article';
+
       await refresh();
+
       toast('문서를 휴지통으로 이동했습니다.');
     }
     return;
