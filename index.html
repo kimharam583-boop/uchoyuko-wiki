@@ -1,3 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우초유코 위키</title>
+
+<style>
+:root {
+  --brand:#00a495; --line:#d5dadd; --bg:#eef1f2;
+  --text:#202629; --link:#0876c9; --paper:#fff;
+  --soft:#f7f9f9; --muted:#687579; --field:#fff;
+}
+:root.dark {
+  --line:#3b464d; --bg:#171c20; --text:#e5eaec;
+  --link:#75bdff; --paper:#222a30; --soft:#2c363d;
+  --muted:#aab6bb; --field:#303a41;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Arial,"Malgun Gothic",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:10;background:var(--brand);color:white}
+.topin{max-width:1200px;margin:auto;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:bold;color:white;text-decoration:none;white-space:nowrap}
+.search{flex:1;position:relative;min-width:150px}
+.search input{width:100%;padding:9px;border:0;border-radius:5px}
+.top button{padding:7px 9px;border:1px solid #ffffff80;border-radius:5px;background:#ffffff18;color:white;white-space:nowrap}
+.layout{max-width:1200px;margin:18px auto;padding:0 14px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}
+.paper,.sidebox{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px}
+.sidebox{padding:14px;margin-bottom:14px}
+.titlebar{display:flex;justify-content:space-between;gap:10px}
+.title{font-size:29px;border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 10px;flex:1}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{background:var(--paper);border:1px solid var(--line);padding:7px 10px;border-radius:5px;color:var(--text)}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}
+.danger{color:#d9534f}
+.muted{color:var(--muted);font-size:13px}
+.category{background:var(--soft);border:1px solid var(--line);padding:7px;margin:10px 0}
+.notice{border:1px solid #d9534f;background:#fdf7f7;color:#7d2926;padding:10px;margin:12px 0}
+.dark .notice{background:#3b2929;color:#ffd2ce}
+.info{float:right;width:290px;margin:0 0 14px 18px;border-collapse:collapse;border:2px solid var(--brand)}
+.info td{border:1px solid var(--line);padding:6px}
+.info tr:first-child{background:var(--brand);color:white;text-align:center;font-weight:bold}
+.info img{max-width:100%;max-height:230px}
+.infolabel{background:#e8f5f3;font-weight:bold}
+.dark .infolabel{background:#34443f}
+.toc{display:table;background:var(--soft);border:1px solid var(--line);padding:10px 18px;margin:15px 0}
+.toc a{display:block;padding:2px 0}
+.toc a.sub{padding-left:18px;font-size:13px}
+.toc ol{list-style:none;padding-left:0;margin:5px 0 0}
+.toc li{list-style:none}
+.body a,.sidebox a{color:var(--link);cursor:pointer;text-decoration:none}
+.body a:hover,.sidebox a:hover{text-decoration:underline}
+.body h2{border-bottom:1px solid var(--line);margin-top:26px;clear:left;scroll-margin-top:80px}
+.body h3{scroll-margin-top:80px}
+.body blockquote{border-left:4px solid var(--brand);background:var(--soft);padding:9px 14px;margin-left:0}
+.body ul{padding-left:24px}
+.body del{color:var(--muted);opacity:.38;text-decoration-color:var(--muted);text-decoration-thickness:1px}
+.foot{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;font-size:13px;color:var(--muted);clear:both}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:30;align-items:center;justify-content:center;padding:14px}
+.overlay.show{display:flex}
+.modal{background:var(--paper);width:min(760px,100%);max-height:92vh;overflow:auto;padding:20px;border-radius:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.full{grid-column:1/-1}
+.field label{font-weight:bold;font-size:13px}
+.field input,.field textarea,.field select{padding:9px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--text)}
+.field textarea{min-height:200px}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.status{font-size:12px;color:white;background:#087f76;padding:3px 8px;border-radius:12px;white-space:nowrap}
+.status.off{background:#7b8589}
+.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:9px 14px;border-radius:6px;display:none;z-index:50;max-width:90%;text-align:center}
+.toast.show{display:block}
+.result{position:absolute;top:40px;left:0;right:0;background:var(--paper);color:var(--text);box-shadow:0 3px 9px #0003;max-height:300px;overflow:auto;display:none;border-radius:5px}
+.result button{display:block;width:100%;color:var(--text);background:var(--paper);border:0;text-align:left;padding:9px}
+.result button:hover{background:var(--soft)}
+.result small{display:block;color:var(--muted)}
+.side-link{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--link);padding:4px 2px}
+.side-link:hover{background:var(--soft)}
+.doc-list{padding-left:0;list-style:none}
+.doc-list li{list-style:none;margin:8px 0}
+.doc-card{border:1px solid var(--line);border-radius:5px;padding:10px;margin:9px 0}
+.doc-card button{border:0;background:transparent;color:var(--link);font-weight:bold;padding:0;text-align:left}
+.empty{color:var(--muted);padding:12px 0}
+.all-doc-search{width:100%;padding:11px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--text);margin:12px 0}
+.all-doc-count{color:var(--muted);font-size:13px;margin:5px 0 12px}
+.all-doc-item{border:1px solid var(--line);border-radius:6px;padding:12px;margin:9px 0;background:var(--paper)}
+.all-doc-item:hover{border-color:var(--brand);background:var(--soft)}
+.all-doc-item button{border:0;background:transparent;color:var(--link);font-size:16px;font-weight:bold;padding:0;text-align:left}
+.all-doc-item button:hover{text-decoration:underline}
+.all-doc-item p{margin:4px 0}
+.all-doc-item small{color:var(--muted)}
+.editor-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px;background:var(--soft);border:1px solid var(--line);border-radius:5px 5px 0 0;border-bottom:0}
+.editor-toolbar button{padding:6px 11px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--text)}
+.editor-toolbar button:hover{border-color:var(--brand)}
+.editor-toolbar input[type="color"]{width:38px;height:34px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--paper);cursor:pointer}
+.editor-toolbar label{font-size:13px;font-weight:bold}
+#fContent{border-radius:0 0 5px 5px}
+.toolbar-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.history-item{border:1px solid var(--line);padding:10px;border-radius:5px;margin:8px 0}
+.history-item p{margin:3px 0}
+.stat{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:4px 8px;margin:4px 4px 4px 0;font-size:13px}
+
+/* 접기 / 펼치기 공통 스타일 */
+.fold-box>summary,
+.wiki-toc>summary,
+.body-fold>summary,
+.wiki-section-fold>summary,
+.wiki-subsection-fold>summary,
+.list-fold>summary,
+.category-fold>summary {
+  cursor:pointer;
+  font-weight:bold;
+  list-style:none;
+  user-select:none;
+}
+.fold-box>summary::-webkit-details-marker,
+.wiki-toc>summary::-webkit-details-marker,
+.body-fold>summary::-webkit-details-marker,
+.wiki-section-fold>summary::-webkit-details-marker,
+.wiki-subsection-fold>summary::-webkit-details-marker,
+.list-fold>summary::-webkit-details-marker,
+.category-fold>summary::-webkit-details-marker {
+  display:none;
+}
+.fold-box>summary::before,
+.wiki-toc>summary::before,
+.body-fold>summary::before,
+.wiki-section-fold>summary::before,
+.wiki-subsection-fold>summary::before,
+.list-fold>summary::before,
+.category-fold>summary::before {
+  content:"▶";
+  display:inline-block;
+  font-size:11px;
+  margin-right:8px;
+  transition:transform .15s;
+}
+.fold-box[open]>summary::before,
+.wiki-toc[open]>summary::before,
+.body-fold[open]>summary::before,
+.wiki-section-fold[open]>summary::before,
+.wiki-subsection-fold[open]>summary::before,
+.list-fold[open]>summary::before,
+.category-fold[open]>summary::before {
+  transform:rotate(90deg);
+}
+.fold-box>summary{padding:2px 0 8px}
+.wiki-toc{
+  display:table;
+  max-width:100%;
+  background:var(--soft);
+  border:1px solid var(--line);
+  padding:10px 18px;
+  margin:15px 0;
+  border-radius:5px;
+}
+.wiki-toc ol{list-style:none;padding-left:0;margin:8px 0 0}
+.wiki-toc li{list-style:none}
+.wiki-toc a{display:block;padding:3px 0}
+.wiki-toc a.sub{padding-left:18px;font-size:13px}
+.body-fold{
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:10px;
+  margin-top:15px;
+}
+.body-fold>summary{color:var(--brand);padding:3px}
+.body-fold>.body{padding:5px 4px}
+.wiki-section-fold{
+  margin:14px 0;
+  border:1px solid var(--line);
+  border-radius:5px;
+  overflow:hidden;
+}
+.wiki-section-fold>summary{
+  background:var(--soft);
+  padding:10px 12px;
+  font-size:18px;
+}
+.wiki-section-fold>summary:hover{color:var(--brand)}
+.wiki-section-fold>*:not(summary){margin-left:12px;margin-right:12px}
+.wiki-section-fold>summary+*{margin-top:10px}
+.wiki-section-fold>:last-child{margin-bottom:12px}
+
+/* ### 소제목 접기 / 펼치기 */
+.wiki-subsection-fold{
+  margin:10px 0;
+  border-left:3px solid var(--brand);
+  padding-left:12px;
+}
+.wiki-subsection-fold>summary{
+  cursor:pointer;
+  font-weight:600;
+  padding:7px 0;
+  list-style:none;
+  scroll-margin-top:80px;
+}
+.wiki-subsection-fold>summary:hover{
+  color:var(--brand);
+}
+.wiki-subsection-fold>summary::before{
+  content:"▶";
+  display:inline-block;
+  font-size:10px;
+  margin-right:8px;
+  transition:transform .15s;
+}
+.wiki-subsection-fold[open]>summary::before{
+  transform:rotate(90deg);
+}
+.wiki-subsection-fold>*:not(summary){
+  margin-top:5px;
+  margin-bottom:8px;
+}
+
+.list-fold,.category-fold{
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:10px;
+  margin:10px 0;
+}
+.list-fold>summary,.category-fold>summary{padding:3px;color:var(--brand)}
+.category-fold .all-doc-item{margin-top:10px}
+.section-toggle{margin:8px 0}
+.fold-controls{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:950px){.search{order:5;flex-basis:100%}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.info{float:none;width:100%;margin:0 0 14px}.paper{padding:15px}}
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .titlebar{display:block}
+  .actions{margin-bottom:10px}
+  .topin{gap:6px}
+  .logo{width:100%}
+  .wiki-toc{display:block}
+}
+</style>
+</head>
+
+<body>
+
+<header class="top">
+<div class="topin">
+<a class="logo" href="#" id="homeBtn">🌿 우초유코 위키</a>
+<div class="search">
+<input id="search" placeholder="제목·본문·분류 검색" autocomplete="off">
+<div id="results" class="result"></div>
+</div>
+<button id="allDocsBtn">📚 전체 문서</button>
+<button id="favoriteBtn">☆ 즐겨찾기</button>
+<button id="recentViewedBtn">🕘 최근 본 문서</button>
+<button id="randomBtn">🎲 랜덤</button>
+<button id="themeBtn">🌙 다크 모드</button>
+<span id="connection" class="status off">연결 확인 중</span>
+<button id="loginBtn">관리자 편집</button>
+<button id="newBtn" hidden>＋ 새 문서</button>
+<button id="backupBtn" hidden>백업</button>
+<button id="importBtn" hidden>복원</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+<button id="trashBtn" hidden>휴지통</button>
+<button id="logoutBtn" hidden>로그아웃</button>
+</div>
+</header>
+
+<div class="layout">
+<main class="paper" id="article">위키를 불러오는 중입니다...</main>
+
+<aside>
+<section class="sidebox">
+<details class="fold-box" open>
+<summary>🔥 많이 찾는 문서</summary>
+<ol id="popular"></ol>
+</details>
+</section>
+
+<section class="sidebox">
+<details class="fold-box" open>
+<summary>🕒 최근 변경</summary>
+<div id="recent"></div>
+</details>
+</section>
+
+<section class="sidebox">
+<details class="fold-box" open>
+<summary>👁 최근 본 문서</summary>
+<div id="recentViewedSide"></div>
+</details>
+</section>
+
+<section class="sidebox">
+<details class="fold-box" open>
+<summary>📚 분류</summary>
+<div id="categories"></div>
+</details>
+</section>
+
+<section class="sidebox muted">
+모든 문서는 공개 열람할 수 있습니다. 편집은 관리자 비밀번호를 입력해야 가능합니다.
+</section>
+</aside>
+</div>
+
+<div class="overlay" id="editor">
+<form class="modal" id="docForm">
+<h2 id="formTitle">문서 작성</h2>
+<p class="muted" id="draftStatus">작성 중인 내용은 자동으로 임시 저장됩니다.</p>
+
+<div class="grid">
+<div class="field"><label>문서 제목 *</label><input id="fTitle" required maxlength="100"></div>
+<div class="field"><label>분류</label><input id="fCategory" placeholder="예: 등장인물"></div>
+<div class="field"><label>요약</label><input id="fSummary"></div>
+<div class="field"><label>대표 이미지 URL</label><input id="fImage" type="url"></div>
+
+<div class="field">
+<label>문서 유형</label>
+<select id="fType">
+<option>일반 문서</option><option>등장인물</option><option>기술</option><option>장소</option><option>에피소드</option>
+</select>
+</div>
+
+<div class="field">
+<label>스포일러</label>
+<select id="fSpoiler"><option value="false">없음</option><option value="true">포함</option></select>
+</div>
+
+<div class="field full">
+<label>인포박스 (한 줄에 항목: 내용)</label>
+<textarea id="fInfo" style="min-height:75px"></textarea>
+</div>
+
+<div class="field full">
+<label>본문 *</label>
+
+<div class="editor-toolbar">
+<div class="toolbar-group">
+<button type="button" id="boldBtn"><b>B</b> 굵게</button>
+<button type="button" id="italicBtn"><i>I</i> 기울임</button>
+<button type="button" id="strikeBtn"><s>S</s> 취소선</button>
+</div>
+
+<div class="toolbar-group">
+<label for="textColor">글씨</label>
+<input type="color" id="textColor" value="#ff0000">
+<button type="button" id="colorBtn">적용</button>
+<label for="backgroundColor">배경</label>
+<input type="color" id="backgroundColor" value="#ffff00">
+<button type="button" id="backgroundBtn">적용</button>
+</div>
+
+<div class="toolbar-group">
+<label for="fontSize">크기</label>
+<select id="fontSize" style="padding:5px">
+<option value="12">12px</option><option value="14">14px</option>
+<option value="16" selected>16px</option><option value="18">18px</option>
+<option value="20">20px</option><option value="24">24px</option>
+<option value="28">28px</option><option value="32">32px</option>
+</select>
+<button type="button" id="sizeBtn">크기 적용</button>
+</div>
+
+<div class="toolbar-group">
+<label for="textClass">글씨 스타일</label>
+<select id="textClass" style="padding:5px">
+<option value="">스타일 선택</option>
+<option value="red">빨강</option>
+<option value="blue">파랑</option>
+<option value="green">초록</option>
+<option value="purple">보라</option>
+<option value="gold">금색</option>
+<option value="gray">회색</option>
+</select>
+<button type="button" id="classBtn">적용</button>
+</div>
+</div>
+
+<textarea id="fContent" required placeholder="## 1. 개요&#10;내용&#10;&#10;## 2. 상세&#10;[[다른 문서]]&#10;- 목록&#10;> 인용문"></textarea>
+
+<small class="muted">
+문법: ## 제목, ### 소제목, - 목록, &gt; 인용, [[문서 제목]], **굵게**, ~~취소선~~.
+글씨 꾸미기는 위 도구를 이용하세요. 꾸민 글씨는 저장 후에도 유지됩니다.
+</small>
+</div>
+</div>
+
+<div class="modalfoot">
+<button type="button" class="btn" id="discardDraft">임시 저장 삭제</button>
+<button type="button" class="btn" id="cancel">취소</button>
+<button class="btn primary">저장</button>
+</div>
+</form>
+</div>
+
+<div class="overlay" id="auth">
+<form class="modal" id="authForm" style="max-width:400px">
+<h2>관리자 편집</h2>
+<p class="muted">관리자 비밀번호를 입력하세요.</p>
+<div class="field">
+<label>비밀번호</label>
+<input id="password" type="password" required autocomplete="current-password" placeholder="비밀번호">
+</div>
+<div class="modalfoot">
+<button type="button" class="btn" id="cancelAuth">취소</button>
+<button class="btn primary">확인</button>
+</div>
+</form>
+</div>
+
+<div class="overlay" id="historyModal">
+<div class="modal">
+<h2>📜 문서 수정 기록</h2>
+<p class="muted">수정하거나 삭제하기 전의 문서 내용이 보관됩니다.</p>
+<div id="historyList"></div>
+<div class="modalfoot"><button class="btn" id="closeHistory">닫기</button></div>
+</div>
+</div>
+
+<div class="overlay" id="trashModal">
+<div class="modal">
+<h2>🗑️ 휴지통</h2>
+<p class="muted">삭제한 문서를 복원할 수 있습니다. 복원하면 새 문서 ID가 생성됩니다.</p>
+<div id="trashList"></div>
+<div class="modalfoot"><button class="btn" id="closeTrash">닫기</button></div>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -12,6 +442,7 @@ const FAVORITE_KEY = 'uchoyuko_wiki_favorites_v1';
 const THEME_KEY = 'uchoyuko_wiki_theme_v1';
 const RECENT_KEY = 'uchoyuko_wiki_recent_v1';
 const DRAFT_KEY = 'uchoyuko_wiki_draft_v1';
+const VIEW_SESSION_KEY = 'uchoyuko_wiki_viewed_session_v1';
 
 let db = null;
 let docs = [];
@@ -26,14 +457,6 @@ let allDocsQuery = '';
 let viewCounts = {};
 let currentHistoryDocumentId = null;
 
-/* 연결 및 구독 관리 */
-let startPromise = null;
-let authSubscription = null;
-let wikiChannel = null;
-let viewsChannel = null;
-let isRefreshing = false;
-let refreshAgain = false;
-
 try {
   const saved = JSON.parse(localStorage.getItem(FAVORITE_KEY) || '[]');
   favorites = Array.isArray(saved) ? saved.map(String) : [];
@@ -41,7 +464,6 @@ try {
   favorites = [];
 }
 
-/* 공통 함수 */
 function toast(message) {
   $('toast').textContent = message;
   $('toast').classList.add('show');
@@ -71,17 +493,6 @@ function setAuth() {
   $('backupBtn').hidden = !isAdmin;
   $('importBtn').hidden = !isAdmin;
   $('trashBtn').hidden = !isAdmin;
-}
-
-function setConnection(success, message = '') {
-  const el = $('connection');
-
-  el.textContent = message || (success ? '서버 연결 완료' : '연결 오류');
-  el.classList.toggle('off', !success);
-
-  if ($('retryBtn')) {
-    $('retryBtn').hidden = success;
-  }
 }
 
 function saveFavorites() {
@@ -147,69 +558,47 @@ function renderRecentViewed() {
     : '<span class="muted">최근 본 문서가 없습니다.</span>';
 }
 
-/* 조회수 기록: 실제 문서 이동마다 한 번씩 기록 */
-async function recordView(doc) {
+function recordView(doc) {
   if (!doc || !db) return;
 
   const id = String(doc.id);
-
   saveRecent(id);
 
   try {
-    const {error} = await db.rpc('increment_wiki_view', {
-      p_document_id:id,
-      p_document_title:String(doc.title || '')
-    });
+    const viewed = JSON.parse(sessionStorage.getItem(VIEW_SESSION_KEY) || '[]');
+    if (viewed.includes(id)) return;
 
-    if (error) {
-      console.error('조회수 저장 실패:', error);
-      return;
-    }
+    viewed.push(id);
+    sessionStorage.setItem(VIEW_SESSION_KEY, JSON.stringify(viewed));
+  } catch {}
 
-    await loadViewCounts();
-
-    /* 현재 문서의 조회수 표시만 갱신 */
-    const current = $('article').querySelector('.category .stat');
-
-    if (
-      current &&
-      String(activeId) === id &&
-      viewMode === 'article'
-    ) {
-      current.textContent = `👁 조회수 ${viewCounts[id] || 0}회`;
-    }
-
-  } catch (error) {
-    console.error('조회수 기록 중 오류:', error);
-  }
+  db.rpc('increment_wiki_view', {
+    p_document_id:id,
+    p_document_title:String(doc.title || '')
+  }).then(({error}) => {
+    if (error) console.error('조회수 저장 실패:', error);
+    else loadViewCounts();
+  });
 }
 
 async function loadViewCounts() {
-  if (!db) return false;
+  if (!db) return;
 
-  try {
-    const {data,error} = await db
-      .from('wiki_document_views')
-      .select('document_id,document_title,view_count');
+  const {data,error} = await db.from('wiki_document_views')
+    .select('document_id,document_title,view_count');
 
-    if (error) {
-      console.error('조회수 불러오기 실패:', error);
-      return false;
-    }
-
-    viewCounts = {};
-
-    (data || []).forEach(row => {
-      viewCounts[String(row.document_id)] = Number(row.view_count || 0);
-    });
-
-    renderPopular();
-    return true;
-
-  } catch (error) {
-    console.error('조회수 불러오기 중 오류:', error);
-    return false;
+  if (error) {
+    console.error('조회수 불러오기 실패:', error);
+    return;
   }
+
+  viewCounts = {};
+
+  (data || []).forEach(row => {
+    viewCounts[String(row.document_id)] = Number(row.view_count || 0);
+  });
+
+  renderPopular();
 }
 
 function renderPopular() {
@@ -240,14 +629,14 @@ function showDocumentList(title, list, emptyMessage) {
             <li>
               <div class="doc-card">
                 <button data-id="${esc(d.id)}">${esc(d.title)}</button>
-                ${d.summary ? `<div class="muted">${esc(d.summary)}</div>` : ''}
-                ${d.category ? `<small class="muted">분류: ${esc(d.category)}</small>` : ''}
+                ${d.summary ? <div class="muted">${esc(d.summary)}</div> : ''}
+                ${d.category ? <small class="muted">분류: ${esc(d.category)}</small> : ''}
               </div>
             </li>
           `).join('')}
         </ol>
       </details>
-    ` : `<p class="empty">${esc(emptyMessage)}</p>`}
+     : <p class="empty">${esc(emptyMessage)}</p>`}
 
     <button class="btn" id="backToArticle">현재 문서로 돌아가기</button>
   `;
@@ -283,7 +672,7 @@ function showCategory(category) {
     (d.category || '미분류') === category
   );
 
-  showDocumentList(`📚 분류: ${category}`, list, '이 분류에 등록된 문서가 없습니다.');
+  showDocumentList(📚 분류: ${category}, list, '이 분류에 등록된 문서가 없습니다.');
 }
 
 function showAllDocuments() {
@@ -393,9 +782,6 @@ function openRandomDocument() {
   viewMode = 'article';
   selectedCategory = '';
 
-  /* 랜덤 이동도 새로운 문서 열기로 처리 */
-  window.__lastViewedDoc = null;
-
   render();
 }
 
@@ -416,7 +802,7 @@ function inline(text) {
   let result = esc(text);
 
   result = result.replace(/\[\[([^\]]+)\]\]/g, (_, title) =>
-    `<a href="#" data-wiki="${esc(title.trim())}">${esc(title.trim())}</a>`
+    <a href="#" data-wiki="${esc(title.trim())}">${esc(title.trim())}</a>
   );
 
   result = result.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -437,7 +823,7 @@ function inline(text) {
     /\{\{size:(\d{1,2})\}\}([\s\S]*?)\{\{\/size\}\}/g,
     (_, size, content) => {
       const n = Math.max(10, Math.min(40, Number(size)));
-      return `<span style="font-size:${n}px">${content}</span>`;
+      return <span style="font-size:${n}px">${content}</span>;
     }
   );
 
@@ -452,21 +838,21 @@ function inline(text) {
 
   result = result.replace(
     /\{\{class:(red|blue|green|purple|gold|gray)\}\}([\s\S]*?)\{\{\/class\}\}/g,
-    (_, name, content) => `<span style="${classes[name]}">${content}</span>`
+    (_, name, content) => <span style="${classes[name]}">${content}</span>
   );
 
   return result;
 }
 
-/* 목차 전용 표시 */
+/* 목차 전용 표시 - [[문서 제목]] 대괄호 제거 */
 function inlineToc(text) {
   return esc(text).replace(
     /\[\[([^\]]+)\]\]/g,
-    (_, title) => esc(title.trim())
+    (_, title) => title.trim()
   );
 }
 
-/* 본문 렌더링 */
+/* 본문 렌더링 및 목차 ID 생성 */
 function renderText(raw) {
   let output = '';
   let paragraph = [];
@@ -494,14 +880,14 @@ function renderText(raw) {
 
       const level = line.startsWith('### ') ? 3 : 2;
       const text = line.slice(level + 1);
-      const id = `wiki-heading-${headingIndex++}`;
+      const id = wiki-heading-${headingIndex++};
 
-      output += `<h${level} id="${id}">${inline(text)}</h${level}>`;
+      output += <h${level} id="${id}">${inline(text)}</h${level}>;
 
     } else if (line.startsWith('> ')) {
       flush();
       endList();
-      output += `<blockquote>${inline(line.slice(2))}</blockquote>`;
+      output += <blockquote>${inline(line.slice(2))}</blockquote>;
 
     } else if (/^-\s?/.test(line)) {
       flush();
@@ -511,7 +897,7 @@ function renderText(raw) {
         list = true;
       }
 
-      output += `<li>${inline(line.replace(/^-\s?/, ''))}</li>`;
+      output += <li>${inline(line.replace(/^-\s?/, ''))}</li>;
 
     } else if (!line.trim()) {
       flush();
@@ -531,33 +917,26 @@ function renderText(raw) {
 
 /* 수정 기록 저장 */
 async function saveRevision(doc, action = '수정') {
-  if (!isAdmin || !doc || !db) return false;
+  if (!isAdmin || !doc) return false;
 
-  try {
-    const snapshot = {
-      ...doc,
-      _revisionAction:action
-    };
+  const snapshot = {
+    ...doc,
+    _revisionAction:action
+  };
 
-    const {error} = await db.from('wiki_document_revisions').insert({
-      document_id:String(doc.id),
-      document_title:String(doc.title || ''),
-      snapshot
-    });
+  const {error} = await db.from('wiki_document_revisions').insert({
+    document_id:String(doc.id),
+    document_title:String(doc.title || ''),
+    snapshot
+  });
 
-    if (error) {
-      console.error('수정 기록 저장 실패:', error);
-      toast('수정 기록 저장에 실패했습니다: ' + error.message);
-      return false;
-    }
-
-    return true;
-
-  } catch (error) {
-    console.error(error);
-    toast('수정 기록 저장 중 오류가 발생했습니다.');
+  if (error) {
+    console.error('수정 기록 저장 실패:', error);
+    toast('수정 기록 저장에 실패했습니다: ' + error.message);
     return false;
   }
+
+  return true;
 }
 
 /* 수정 기록 열기 */
@@ -569,35 +948,30 @@ async function openHistory(doc) {
   $('historyList').innerHTML = '<p class="muted">수정 기록을 불러오는 중...</p>';
   $('historyModal').classList.add('show');
 
-  try {
-    const {data,error} = await db.from('wiki_document_revisions')
-      .select('*')
-      .eq('document_id', String(doc.id))
-      .order('created_at', {ascending:false})
-      .limit(50);
+  const {data,error} = await db.from('wiki_document_revisions')
+    .select('*')
+    .eq('document_id', String(doc.id))
+    .order('created_at', {ascending:false})
+    .limit(50);
 
-    if (error) {
-      $('historyList').innerHTML = `<p class="notice">${esc(error.message)}</p>`;
-      return;
-    }
-
-    if (!data?.length) {
-      $('historyList').innerHTML = '<p class="empty">저장된 수정 기록이 없습니다.</p>';
-      return;
-    }
-
-    $('historyList').innerHTML = data.map(row => `
-      <div class="history-item">
-        <b>${esc(row.snapshot?._revisionAction || '수정 기록')}</b>
-        <p>${esc(row.document_title || '')}</p>
-        <small class="muted">${new Date(row.created_at).toLocaleString('ko-KR')}</small>
-        <p><button class="btn" data-restore-revision="${row.id}">이 기록으로 복원</button></p>
-      </div>
-    `).join('');
-
-  } catch (error) {
-    $('historyList').innerHTML = `<p class="notice">${esc(error.message)}</p>`;
+  if (error) {
+    $('historyList').innerHTML = <p class="notice">${esc(error.message)}</p>;
+    return;
   }
+
+  if (!data?.length) {
+    $('historyList').innerHTML = '<p class="empty">저장된 수정 기록이 없습니다.</p>';
+    return;
+  }
+
+  $('historyList').innerHTML = data.map(row => `
+    <div class="history-item">
+      <b>${esc(row.snapshot?._revisionAction || '수정 기록')}</b>
+      <p>${esc(row.document_title || '')}</p>
+      <small class="muted">${new Date(row.created_at).toLocaleString('ko-KR')}</small>
+      <p><button class="btn" data-restore-revision="${row.id}">이 기록으로 복원</button></p>
+    </div>
+  `).join('');
 }
 
 /* 수정 기록 복원 */
@@ -605,73 +979,67 @@ $('historyList').addEventListener('click', async event => {
   const button = event.target.closest('[data-restore-revision]');
   if (!button || !isAdmin) return;
 
-  try {
-    const revisionId = button.dataset.restoreRevision;
+  const revisionId = button.dataset.restoreRevision;
 
-    const {data,error} = await db.from('wiki_document_revisions')
-      .select('*')
-      .eq('id', revisionId)
-      .single();
+  const {data,error} = await db.from('wiki_document_revisions')
+    .select('*')
+    .eq('id', revisionId)
+    .single();
 
-    if (error || !data) {
-      toast('수정 기록을 불러오지 못했습니다.');
-      return;
-    }
-
-    const snapshot = data.snapshot;
-
-    if (!snapshot || !snapshot.id) {
-      toast('복원할 문서 데이터가 올바르지 않습니다.');
-      return;
-    }
-
-    const current = docs.find(d =>
-      String(d.id) === String(snapshot.id)
-    );
-
-    if (!current) {
-      toast('현재 문서가 없습니다. 휴지통에서 먼저 복원해 주세요.');
-      return;
-    }
-
-    if (!confirm(`"${snapshot.title}" 문서를 이 수정 기록으로 복원할까요?`)) {
-      return;
-    }
-
-    const revisionSaved = await saveRevision(current, '복원 전 자동 보관');
-
-    if (!revisionSaved) {
-      toast('현재 문서를 안전하게 보관하지 못해 복원을 취소했습니다.');
-      return;
-    }
-
-    const payload = {...snapshot};
-    delete payload.id;
-    delete payload._revisionAction;
-
-    const {error:saveError} = await db.from('wiki_documents')
-      .update({...payload, updated_at:new Date().toISOString()})
-      .eq('id', snapshot.id);
-
-    if (saveError) {
-      toast('복원 실패: ' + saveError.message);
-      return;
-    }
-
-    $('historyModal').classList.remove('show');
-
-    await refresh();
-
-    activeId = snapshot.id;
-    viewMode = 'article';
-    window.__lastViewedDoc = null;
-    render();
-
-    toast('수정 기록을 복원했습니다.');
-
-  } catch (error) {
-    toast('복원 중 오류가 발생했습니다: ' + error.message);
+  if (error || !data) {
+    toast('수정 기록을 불러오지 못했습니다.');
+    return;
   }
+
+  const snapshot = data.snapshot;
+
+  if (!snapshot || !snapshot.id) {
+    toast('복원할 문서 데이터가 올바르지 않습니다.');
+    return;
+  }
+
+  const current = docs.find(d =>
+    String(d.id) === String(snapshot.id)
+  );
+
+  if (!current) {
+    toast('현재 문서가 없습니다. 휴지통에서 먼저 복원해 주세요.');
+    return;
+  }
+
+  if (!confirm("${snapshot.title}" 문서를 이 수정 기록으로 복원할까요?)) {
+    return;
+  }
+
+  const revisionSaved = await saveRevision(current, '복원 전 자동 보관');
+
+  if (!revisionSaved) {
+    toast('현재 문서를 안전하게 보관하지 못해 복원을 취소했습니다.');
+    return;
+  }
+
+  const payload = {...snapshot};
+  delete payload.id;
+  delete payload._revisionAction;
+
+  const {error:saveError} = await db.from('wiki_documents')
+    .update({...payload, updated_at:new Date().toISOString()})
+    .eq('id', snapshot.id);
+
+  if (saveError) {
+    toast('복원 실패: ' + saveError.message);
+    return;
+  }
+
+  $('historyModal').classList.remove('show');
+
+  await refresh();
+
+  activeId = snapshot.id;
+  viewMode = 'article';
+  render();
+
+  toast('수정 기록을 복원했습니다.');
 });
 
 /* 휴지통 열기 */
@@ -681,34 +1049,29 @@ async function openTrash() {
   $('trashList').innerHTML = '<p class="muted">휴지통을 불러오는 중...</p>';
   $('trashModal').classList.add('show');
 
-  try {
-    const {data,error} = await db.from('wiki_document_trash')
-      .select('*')
-      .order('deleted_at', {ascending:false})
-      .limit(100);
+  const {data,error} = await db.from('wiki_document_trash')
+    .select('*')
+    .order('deleted_at', {ascending:false})
+    .limit(100);
 
-    if (error) {
-      $('trashList').innerHTML = `<p class="notice">${esc(error.message)}</p>`;
-      return;
-    }
-
-    if (!data?.length) {
-      $('trashList').innerHTML = '<p class="empty">휴지통이 비어 있습니다.</p>';
-      return;
-    }
-
-    $('trashList').innerHTML = data.map(row => `
-      <div class="history-item">
-        <b>${esc(row.document_title || '제목 없는 문서')}</b>
-        <p><small class="muted">${new Date(row.deleted_at).toLocaleString('ko-KR')}</small></p>
-        <button class="btn" data-restore-trash="${row.id}">복원</button>
-        <button class="btn danger" data-delete-trash="${row.id}">영구 삭제</button>
-      </div>
-    `).join('');
-
-  } catch (error) {
-    $('trashList').innerHTML = `<p class="notice">${esc(error.message)}</p>`;
+  if (error) {
+    $('trashList').innerHTML = <p class="notice">${esc(error.message)}</p>;
+    return;
   }
+
+  if (!data?.length) {
+    $('trashList').innerHTML = '<p class="empty">휴지통이 비어 있습니다.</p>';
+    return;
+  }
+
+  $('trashList').innerHTML = data.map(row => `
+    <div class="history-item">
+      <b>${esc(row.document_title || '제목 없는 문서')}</b>
+      <p><small class="muted">${new Date(row.deleted_at).toLocaleString('ko-KR')}</small></p>
+      <button class="btn" data-restore-trash="${row.id}">복원</button>
+      <button class="btn danger" data-delete-trash="${row.id}">영구 삭제</button>
+    </div>
+  `).join('');
 }
 
 /* 휴지통 복원 및 영구 삭제 */
@@ -718,69 +1081,64 @@ $('trashList').addEventListener('click', async event => {
   const restoreButton = event.target.closest('[data-restore-trash]');
   const deleteButton = event.target.closest('[data-delete-trash]');
 
-  try {
-    if (restoreButton) {
-      const {data,error} = await db.from('wiki_document_trash')
-        .select('*')
-        .eq('id', restoreButton.dataset.restoreTrash)
-        .single();
+  if (restoreButton) {
+    const {data,error} = await db.from('wiki_document_trash')
+      .select('*')
+      .eq('id', restoreButton.dataset.restoreTrash)
+      .single();
 
-      if (error || !data) {
-        toast('휴지통 문서를 불러오지 못했습니다.');
-        return;
-      }
+    if (error || !data) {
+      toast('휴지통 문서를 불러오지 못했습니다.');
+      return;
+    }
 
-      if (!confirm(`"${data.document_title}" 문서를 복원할까요?`)) {
-        return;
-      }
+    if (!confirm("${data.document_title}" 문서를 복원할까요?)) {
+      return;
+    }
 
-      const snapshot = {...data.snapshot};
-      delete snapshot.id;
-      delete snapshot.created_at;
+    const snapshot = {...data.snapshot};
+    delete snapshot.id;
+    delete snapshot.created_at;
 
-      const {error:insertError} = await db.from('wiki_documents')
-        .insert({...snapshot, updated_at:new Date().toISOString()});
+    const {error:insertError} = await db.from('wiki_documents')
+      .insert({...snapshot, updated_at:new Date().toISOString()});
 
-      if (insertError) {
-        toast('복원 실패: ' + insertError.message);
-        return;
-      }
+    if (insertError) {
+      toast('복원 실패: ' + insertError.message);
+      return;
+    }
 
-      const {error:trashDeleteError} = await db.from('wiki_document_trash')
-        .delete()
-        .eq('id', data.id);
+    const {error:trashDeleteError} = await db.from('wiki_document_trash')
+      .delete()
+      .eq('id', data.id);
 
-      if (trashDeleteError) {
-        toast('문서는 복원했지만 휴지통 항목 삭제에 실패했습니다: ' + trashDeleteError.message);
-        await openTrash();
-        await refresh();
-        return;
-      }
-
+    if (trashDeleteError) {
+      toast('문서는 복원했지만 휴지통 항목 삭제에 실패했습니다: ' + trashDeleteError.message);
       await openTrash();
       await refresh();
-
-      toast('문서를 복원했습니다.');
+      return;
     }
 
-    if (deleteButton) {
-      if (!confirm('이 문서를 휴지통에서도 영구 삭제할까요?')) return;
+    await openTrash();
+    await refresh();
 
-      const {error} = await db.from('wiki_document_trash')
-        .delete()
-        .eq('id', deleteButton.dataset.deleteTrash);
+    toast('문서를 복원했습니다.');
+  }
 
-      if (error) {
-        toast('영구 삭제 실패: ' + error.message);
-        return;
-      }
+  if (deleteButton) {
+    if (!confirm('이 문서를 휴지통에서도 영구 삭제할까요?')) return;
 
-      await openTrash();
-      toast('휴지통에서 영구 삭제했습니다.');
+    const {error} = await db.from('wiki_document_trash')
+      .delete()
+      .eq('id', deleteButton.dataset.deleteTrash);
+
+    if (error) {
+      toast('영구 삭제 실패: ' + error.message);
+      return;
     }
 
-  } catch (error) {
-    toast('휴지통 처리 중 오류가 발생했습니다: ' + error.message);
+    await openTrash();
+    toast('휴지통에서 영구 삭제했습니다.');
   }
 });
 
@@ -804,10 +1162,10 @@ function exportBackup() {
   const a = document.createElement('a');
 
   a.href = url;
-  a.download = `uchoyuko-wiki-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = uchoyuko-wiki-backup-${new Date().toISOString().slice(0,10)}.json;
   a.click();
 
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  URL.revokeObjectURL(url);
   toast('백업 파일을 내보냈습니다.');
 }
 
@@ -831,7 +1189,7 @@ async function importBackup(file) {
     return;
   }
 
-  if (!confirm(`${backupDocs.length}개 문서를 가져올까요?\n같은 ID의 문서는 덮어씁니다.`)) {
+  if (!confirm(${backupDocs.length}개 문서를 가져올까요?\n같은 ID의 문서는 덮어씁니다.)) {
     return;
   }
 
@@ -856,37 +1214,31 @@ async function importBackup(file) {
       updated_at:new Date().toISOString()
     };
 
-    try {
-      let result;
+    let result;
 
-      const existing = original.id == null
-        ? null
-        : docs.find(d => String(d.id) === String(original.id));
+    const existing = original.id == null
+      ? null
+      : docs.find(d => String(d.id) === String(original.id));
 
-      if (existing) {
-        result = await db.from('wiki_documents')
-          .update(payload)
-          .eq('id', existing.id);
-      } else {
-        result = await db.from('wiki_documents').insert(payload);
-      }
+    if (existing) {
+      result = await db.from('wiki_documents')
+        .update(payload)
+        .eq('id', existing.id);
+    } else {
+      result = await db.from('wiki_documents').insert(payload);
+    }
 
-      if (result.error) {
-        console.error('백업 복원 실패:', result.error);
-        failed++;
-      } else {
-        success++;
-      }
-
-    } catch (error) {
-      console.error(error);
+    if (result.error) {
+      console.error('백업 복원 실패:', result.error);
       failed++;
+    } else {
+      success++;
     }
   }
 
   await refresh();
 
-  toast(`복원 완료: 성공 ${success}개 · 실패 ${failed}개`);
+  toast(복원 완료: 성공 ${success}개 · 실패 ${failed}개);
 }
 
 /* 사이드바 렌더링 */
@@ -959,7 +1311,9 @@ function enableSectionFolds() {
     body.insertBefore(details, heading);
     details.appendChild(summary);
 
-    nodes.forEach(node => details.appendChild(node));
+    nodes.forEach(node => {
+      details.appendChild(node);
+    });
 
     heading.remove();
   });
@@ -971,6 +1325,10 @@ function enableSubsectionFolds() {
 
   if (!body) return;
 
+  /*
+    대제목 안에 있는 소제목과
+    대제목 바깥에 있는 소제목을 모두 처리한다.
+  */
   const containers = [
     body,
     ...body.querySelectorAll('.wiki-section-fold')
@@ -1015,7 +1373,9 @@ function enableSubsectionFolds() {
       container.insertBefore(details, heading);
       details.appendChild(summary);
 
-      nodes.forEach(node => details.appendChild(node));
+      nodes.forEach(node => {
+        details.appendChild(node);
+      });
 
       heading.remove();
     });
@@ -1068,10 +1428,6 @@ function render() {
   activeId = doc.id;
   viewMode = 'article';
 
-  /*
-    실제로 다른 문서로 이동한 경우에만 조회수를 증가시킵니다.
-    단순 재렌더링이나 실시간 갱신으로는 증가하지 않습니다.
-  */
   if (
     changedDocument ||
     !window.__lastViewedDoc ||
@@ -1100,7 +1456,7 @@ function render() {
       headings.push({
         text:line.slice(level + 1),
         level,
-        id:`wiki-heading-${headings.length}`
+        id:wiki-heading-${headings.length}
       });
     }
   });
@@ -1191,8 +1547,14 @@ function render() {
   `;
 
   renderSidebars();
+
+  /* 대제목 접기 기능 실행 */
   enableSectionFolds();
+
+  /* 소제목 접기 기능 실행 */
   enableSubsectionFolds();
+
+  /* 본문 전체 접기 버튼 연결 */
   setupBodyFoldControls();
 }
 
@@ -1229,67 +1591,39 @@ $('article').addEventListener('click', event => {
 
 /* 서버에서 문서 불러오기 */
 async function refresh() {
-  if (!db) return false;
+  const {data,error} = await db
+    .from('wiki_documents')
+    .select('*')
+    .order('updated_at', {ascending:false});
 
-  if (isRefreshing) {
-    refreshAgain = true;
-    return false;
+  if (error) {
+    console.error(error);
+    $('connection').textContent = '문서 불러오기 실패';
+    toast('문서 목록을 불러오지 못했습니다: ' + error.message);
+    return;
   }
 
-  isRefreshing = true;
+  docs = data || [];
+  favoriteIds();
 
-  try {
-    const {data,error} = await db
-      .from('wiki_documents')
-      .select('*')
-      .order('updated_at', {ascending:false});
+  if (!docs.some(d => String(d.id) === String(activeId))) {
+    activeId = docs[0]?.id ?? null;
+    window.__lastViewedDoc = null;
+  }
 
-    if (error) {
-      console.error('문서 불러오기 실패:', error);
-      setConnection(false, '문서 불러오기 실패');
-      toast('문서 목록을 불러오지 못했습니다: ' + error.message);
-      return false;
-    }
-
-    docs = data || [];
-    favoriteIds();
-
-    if (!docs.some(d => String(d.id) === String(activeId))) {
-      activeId = docs[0]?.id ?? null;
-      window.__lastViewedDoc = null;
-    }
-
-    if (viewMode === 'all') {
-      renderAllDocuments();
-    } else if (viewMode === 'list') {
-      if (selectedCategory) {
-        showCategory(selectedCategory);
-      } else {
-        showFavorites();
-      }
+  if (viewMode === 'all') {
+    renderAllDocuments();
+  } else if (viewMode === 'list') {
+    if (selectedCategory) {
+      showCategory(selectedCategory);
     } else {
-      render();
+      showFavorites();
     }
-
-    /* 조회수 로딩 실패는 문서 로딩 실패로 취급하지 않습니다. */
-    await loadViewCounts();
-
-    setConnection(true);
-    return true;
-
-  } catch (error) {
-    console.error('문서 새로고침 오류:', error);
-    setConnection(false, '문서 불러오기 실패');
-    return false;
-
-  } finally {
-    isRefreshing = false;
-
-    if (refreshAgain) {
-      refreshAgain = false;
-      queueMicrotask(() => refresh());
-    }
+  } else {
+    render();
   }
+
+  await loadViewCounts();
 }
 
 /* 선택한 글씨 꾸미기 */
@@ -1327,17 +1661,17 @@ $('strikeBtn').onclick = () =>
 
 $('colorBtn').onclick = () => {
   const color = $('textColor').value;
-  wrapSelectedText(`{{color:${color}}}`, '{{/color}}', '색상을 바꿀 글씨');
+  wrapSelectedText({{color:${color}}}, '{{/color}}', '색상을 바꿀 글씨');
 };
 
 $('backgroundBtn').onclick = () => {
   const color = $('backgroundColor').value;
-  wrapSelectedText(`{{bg:${color}}}`, '{{/bg}}', '배경 색상을 바꿀 글씨');
+  wrapSelectedText({{bg:${color}}}, '{{/bg}}', '배경 색상을 바꿀 글씨');
 };
 
 $('sizeBtn').onclick = () => {
   const size = $('fontSize').value;
-  wrapSelectedText(`{{size:${size}}}`, '{{/size}}', '크기를 바꿀 글씨');
+  wrapSelectedText({{size:${size}}}, '{{/size}}', '크기를 바꿀 글씨');
 };
 
 $('classBtn').onclick = () => {
@@ -1348,7 +1682,7 @@ $('classBtn').onclick = () => {
     return;
   }
 
-  wrapSelectedText(`{{class:${name}}}`, '{{/class}}', '스타일을 적용할 글씨');
+  wrapSelectedText({{class:${name}}}, '{{/class}}', '스타일을 적용할 글씨');
 };
 
 /* 자동 임시 저장 */
@@ -1467,11 +1801,6 @@ $('cancelAuth').onclick = () => {
 $('authForm').onsubmit = async event => {
   event.preventDefault();
 
-  if (!db) {
-    toast('서버에 연결되지 않았습니다.');
-    return;
-  }
-
   const password = $('password').value;
 
   if (!password) {
@@ -1479,63 +1808,47 @@ $('authForm').onsubmit = async event => {
     return;
   }
 
-  try {
-    const {data,error} = await db.auth.signInWithPassword({
-      email:ADMIN_EMAIL,
-      password
-    });
+  const {data,error} = await db.auth.signInWithPassword({
+    email:ADMIN_EMAIL,
+    password
+  });
 
-    $('password').value = '';
+  $('password').value = '';
 
-    if (error) {
-      console.error(error);
-      toast('비밀번호가 틀렸거나 관리자 인증에 실패했습니다.');
-      return;
-    }
-
-    user = data.user;
-    isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-
-    if (!isAdmin) {
-      await db.auth.signOut();
-      user = null;
-      toast('관리자 계정이 아닙니다.');
-      return;
-    }
-
-    $('auth').classList.remove('show');
-    setAuth();
-    render();
-
-    toast('관리자 편집 모드가 활성화됐습니다.');
-
-  } catch (error) {
-    $('password').value = '';
-    toast('로그인 중 오류가 발생했습니다: ' + error.message);
+  if (error) {
+    console.error(error);
+    toast('비밀번호가 틀렸거나 관리자 인증에 실패했습니다.');
+    return;
   }
+
+  user = data.user;
+  isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+  if (!isAdmin) {
+    await db.auth.signOut();
+    user = null;
+    toast('관리자 계정이 아닙니다.');
+    return;
+  }
+
+  $('auth').classList.remove('show');
+  setAuth();
+  render();
+
+  toast('관리자 편집 모드가 활성화됐습니다.');
 };
 
 /* 로그아웃 */
 $('logoutBtn').onclick = async () => {
-  try {
-    const {error} = await db.auth.signOut();
+  await db.auth.signOut();
 
-    if (error) {
-      toast('로그아웃 실패: ' + error.message);
-      return;
-    }
+  user = null;
+  isAdmin = false;
 
-    user = null;
-    isAdmin = false;
+  setAuth();
+  render();
 
-    setAuth();
-    render();
-
-    toast('로그아웃했습니다.');
-
-  } catch (error) {
-    toast('로그아웃 중 오류가 발생했습니다.');
-  }
+  toast('로그아웃했습니다.');
 };
 
 /* 새 문서 및 편집창 */
@@ -1568,54 +1881,43 @@ $('docForm').onsubmit = async event => {
     return;
   }
 
-  try {
-    if (editId) {
-      const oldDoc = docs.find(d =>
-        String(d.id) === String(editId)
-      );
+  if (editId) {
+    const oldDoc = docs.find(d =>
+      String(d.id) === String(editId)
+    );
 
-      if (oldDoc) {
-        const revisionSaved = await saveRevision(oldDoc, '수정 전 자동 보관');
+    if (oldDoc) {
+      const revisionSaved = await saveRevision(oldDoc, '수정 전 자동 보관');
 
-        if (!revisionSaved) {
-          toast('수정 기록 저장에 실패해 문서 수정을 취소했습니다.');
-          return;
-        }
+      if (!revisionSaved) {
+        toast('수정 기록 저장에 실패해 문서 수정을 취소했습니다.');
+        return;
       }
     }
-
-    const query = editId
-      ? db.from('wiki_documents').update(payload).eq('id', editId)
-      : db.from('wiki_documents').insert(payload);
-
-    const {data,error} = await query.select().single();
-
-    if (error) {
-      console.error(error);
-      toast('저장 실패: ' + error.message);
-      return;
-    }
-
-    activeId = data.id;
-    viewMode = 'article';
-    selectedCategory = '';
-    window.__lastViewedDoc = null;
-
-    localStorage.removeItem(DRAFT_KEY);
-    $('editor').classList.remove('show');
-
-    const refreshed = await refresh();
-
-    if (!refreshed) {
-      toast('저장은 완료됐지만 문서 목록을 새로고침하지 못했습니다.');
-      return;
-    }
-
-    toast('문서를 저장했습니다.');
-
-  } catch (error) {
-    toast('저장 중 오류가 발생했습니다: ' + error.message);
   }
+
+  const query = editId
+    ? db.from('wiki_documents').update(payload).eq('id', editId)
+    : db.from('wiki_documents').insert(payload);
+
+  const {data,error} = await query.select().single();
+
+  if (error) {
+    console.error(error);
+    toast('저장 실패: ' + error.message);
+    return;
+  }
+
+  activeId = data.id;
+  viewMode = 'article';
+  selectedCategory = '';
+
+  localStorage.removeItem(DRAFT_KEY);
+  $('editor').classList.remove('show');
+
+  await refresh();
+
+  toast('문서를 저장했습니다.');
 };
 
 /* 문서 영역 클릭 */
@@ -1660,46 +1962,42 @@ $('article').addEventListener('click', async event => {
 
     const doc = docs.find(d => String(d.id) === String(activeId));
 
-    if (doc && confirm(`"${doc.title}" 문서를 삭제할까요?\n삭제된 문서는 휴지통에 보관됩니다.`)) {
-      try {
-        const revisionSaved = await saveRevision(doc, '삭제 전 자동 보관');
+    if (doc && confirm("${doc.title}" 문서를 삭제할까요?\n삭제된 문서는 휴지통에 보관됩니다.)) {
 
-        if (!revisionSaved) {
-          toast('수정 기록 저장에 실패해 삭제를 취소했습니다.');
-          return;
-        }
+      const revisionSaved = await saveRevision(doc, '삭제 전 자동 보관');
 
-        const {error:trashError} = await db.from('wiki_document_trash').insert({
-          original_document_id:String(doc.id),
-          document_title:String(doc.title || ''),
-          snapshot:doc
-        });
-
-        if (trashError) {
-          toast('휴지통 보관 실패: ' + trashError.message);
-          return;
-        }
-
-        const {error} = await db.from('wiki_documents')
-          .delete()
-          .eq('id', doc.id);
-
-        if (error) {
-          toast('삭제 실패: ' + error.message);
-          return;
-        }
-
-        activeId = null;
-        window.__lastViewedDoc = null;
-        viewMode = 'article';
-
-        await refresh();
-
-        toast('문서를 휴지통으로 이동했습니다.');
-
-      } catch (error) {
-        toast('삭제 중 오류가 발생했습니다: ' + error.message);
+      if (!revisionSaved) {
+        toast('수정 기록 저장에 실패해 삭제를 취소했습니다.');
+        return;
       }
+
+      const {error:trashError} = await db.from('wiki_document_trash').insert({
+        original_document_id:String(doc.id),
+        document_title:String(doc.title || ''),
+        snapshot:doc
+      });
+
+      if (trashError) {
+        toast('휴지통 보관 실패: ' + trashError.message);
+        return;
+      }
+
+      const {error} = await db.from('wiki_documents')
+        .delete()
+        .eq('id', doc.id);
+
+      if (error) {
+        toast('삭제 실패: ' + error.message);
+        return;
+      }
+
+      activeId = null;
+      window.__lastViewedDoc = null;
+      viewMode = 'article';
+
+      await refresh();
+
+      toast('문서를 휴지통으로 이동했습니다.');
     }
 
     return;
@@ -1834,240 +2132,89 @@ document.addEventListener('click', event => {
   }
 });
 
-/* 실시간 구독 정리 */
-async function cleanupSubscriptions() {
-  if (authSubscription) {
-    try {
-      authSubscription.unsubscribe();
-    } catch (error) {
-      console.warn('인증 구독 정리 실패:', error);
-    }
-
-    authSubscription = null;
+/* Supabase 시작 */
+async function start() {
+  if (
+    !SUPABASE_URL.startsWith('https://') ||
+    !SUPABASE_ANON_KEY.startsWith('sb_publishable_')
+  ) {
+    throw new Error('Supabase URL 또는 공개 키 설정을 확인하세요.');
   }
 
-  if (wikiChannel) {
-    try {
-      await db.removeChannel(wikiChannel);
-    } catch (error) {
-      console.warn('문서 채널 정리 실패:', error);
+  db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
     }
+  });
 
-    wikiChannel = null;
+  const {data,error} = await db.auth.getSession();
+
+  if (error) throw error;
+
+  user = data.session?.user || null;
+  isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+  if (user && !isAdmin) {
+    await db.auth.signOut();
+    user = null;
+    isAdmin = false;
   }
 
-  if (viewsChannel) {
-    try {
-      await db.removeChannel(viewsChannel);
-    } catch (error) {
-      console.warn('조회수 채널 정리 실패:', error);
-    }
+  setAuth();
 
-    viewsChannel = null;
-  }
-}
+  $('connection').textContent = '서버 연결 완료';
+  $('connection').classList.remove('off');
 
-/* 인증 및 실시간 구독 등록 */
-function setupSubscriptions() {
-  if (!db) return;
+  await refresh();
 
-  /* 기존 구독이 있으면 중복 등록하지 않음 */
-  if (!authSubscription) {
-    const {data} = db.auth.onAuthStateChange((_event,session) => {
-      user = session?.user || null;
-      isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  db.auth.onAuthStateChange((_event,session) => {
+    user = session?.user || null;
+    isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
-      setAuth();
-      render();
+    setAuth();
+    render();
+  });
+
+  db.channel('wiki-live-changes')
+    .on('postgres_changes', {
+      event:'*',
+      schema:'public',
+      table:'wiki_documents'
+    }, () => refresh())
+    .subscribe(status => {
+      if (status === 'CHANNEL_ERROR') {
+        console.error('실시간 구독 연결에 실패했습니다.');
+      }
     });
 
-    authSubscription = data.subscription;
-  }
-
-  if (!wikiChannel) {
-    wikiChannel = db.channel('wiki-live-changes')
-      .on('postgres_changes', {
-        event:'*',
-        schema:'public',
-        table:'wiki_documents'
-      }, () => {
-        refresh();
-      })
-      .subscribe(status => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          console.error('문서 실시간 구독 연결에 실패했습니다:', status);
-        }
-      });
-  }
-
-  if (!viewsChannel) {
-    viewsChannel = db.channel('wiki-view-changes')
-      .on('postgres_changes', {
-        event:'*',
-        schema:'public',
-        table:'wiki_document_views'
-      }, () => {
-        loadViewCounts();
-      })
-      .subscribe(status => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          console.error('조회수 실시간 구독 연결에 실패했습니다:', status);
-        }
-      });
-  }
+  db.channel('wiki-view-changes')
+    .on('postgres_changes', {
+      event:'*',
+      schema:'public',
+      table:'wiki_document_views'
+    }, () => loadViewCounts())
+    .subscribe(status => {
+      if (status === 'CHANNEL_ERROR') {
+        console.error('조회수 실시간 구독 연결에 실패했습니다.');
+      }
+    });
 }
 
-/* Supabase 시작 및 재연결 */
-async function start() {
-  if (startPromise) return startPromise;
-
-  startPromise = (async () => {
-    try {
-      if (
-        !SUPABASE_URL.startsWith('https://') ||
-        !SUPABASE_ANON_KEY.startsWith('sb_publishable_')
-      ) {
-        throw new Error('Supabase URL 또는 공개 키 설정을 확인하세요.');
-      }
-
-      if (!db) {
-        db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth:{
-            persistSession:true,
-            autoRefreshToken:true,
-            detectSessionInUrl:true
-          }
-        });
-      }
-
-      /*
-        세션 확인이 실패해도 공개 문서 열람은 진행합니다.
-        인증 오류와 문서 조회 오류를 분리합니다.
-      */
-      try {
-        const {data,error} = await db.auth.getSession();
-
-        if (error) {
-          console.warn('세션 확인 실패:', error);
-          user = null;
-          isAdmin = false;
-        } else {
-          user = data.session?.user || null;
-          isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-
-          if (user && !isAdmin) {
-            await db.auth.signOut();
-            user = null;
-            isAdmin = false;
-          }
-        }
-
-      } catch (authError) {
-        console.warn('인증 세션 확인 중 오류:', authError);
-        user = null;
-        isAdmin = false;
-      }
-
-      setAuth();
-
-      const loaded = await refresh();
-
-      if (!loaded) {
-        throw new Error('문서 목록을 불러오지 못했습니다. 연결을 다시 시도해 주세요.');
-      }
-
-      setupSubscriptions();
-
-      setConnection(true);
-      return true;
-
-    } finally {
-      startPromise = null;
-    }
-  })();
-
-  return startPromise;
-}
-
-/* 재연결 버튼 */
-async function retryConnection() {
-  if ($('retryBtn')) {
-    $('retryBtn').disabled = true;
-    $('retryBtn').textContent = '연결 중...';
-  }
-
-  try {
-    if (db) {
-      await cleanupSubscriptions();
-    }
-
-    const success = await start();
-
-    if (success) {
-      toast('서버에 다시 연결했습니다.');
-    }
-
-  } catch (error) {
-    console.error('재연결 실패:', error);
-    setConnection(false, '연결 오류');
-
-    $('article').innerHTML = `
-      <h1>서버 연결 실패</h1>
-      <div class="notice">${esc(error.message || '알 수 없는 오류')}</div>
-      <p>인터넷 연결 및 Supabase 설정을 확인한 후 다시 시도하세요.</p>
-      <button class="btn primary" id="articleRetryBtn">다시 연결</button>
-    `;
-
-    $('articleRetryBtn').onclick = retryConnection;
-
-  } finally {
-    if ($('retryBtn')) {
-      $('retryBtn').disabled = false;
-      $('retryBtn').textContent = '↻ 다시 연결';
-    }
-  }
-}
-
-/* 상단 재연결 버튼을 HTML에 추가 */
-const retryButton = document.createElement('button');
-retryButton.id = 'retryBtn';
-retryButton.textContent = '↻ 다시 연결';
-retryButton.hidden = true;
-retryButton.onclick = retryConnection;
-
-$('connection').insertAdjacentElement('afterend', retryButton);
-
-/* 재연결 버튼 스타일 */
-const retryStyle = document.createElement('style');
-retryStyle.textContent = `
-  #retryBtn {
-    padding:7px 9px;
-    border:1px solid #ffffff80;
-    border-radius:5px;
-    background:#ffffff18;
-    color:white;
-    white-space:nowrap;
-  }
-  #retryBtn:disabled {
-    opacity:.6;
-    cursor:wait;
-  }
-`;
-document.head.appendChild(retryStyle);
-
-/* 최초 실행 */
 start().catch(error => {
   console.error(error);
 
-  setConnection(false, '연결 오류');
+  $('connection').textContent = '연결 오류';
+  $('connection').classList.add('off');
 
   $('article').innerHTML = `
     <h1>서버 연결 실패</h1>
     <div class="notice">${esc(error.message || '알 수 없는 오류')}</div>
     <p>Supabase URL, 공개 키, 인터넷 연결 및 데이터베이스 설정을 확인하세요.</p>
-    <button class="btn primary" id="articleRetryBtn">다시 연결</button>
   `;
-
-  $('articleRetryBtn').onclick = retryConnection;
 });
 </script>
+
+</body>
+</html>
